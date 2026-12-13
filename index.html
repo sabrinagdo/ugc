@@ -111,14 +111,6 @@ svg { flex: none; }
 .botoes { display: flex; flex-wrap: wrap; gap: 12px; }
 .foto { position: relative; aspect-ratio: 4 / 5; border-radius: 24px; }
 .foto img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
-.selo-brilho {
-  position: absolute; left: -28px; bottom: 24px; width: 128px; height: 128px;
-  border-radius: 50%; background: #FFF; border: 1px solid var(--linha);
-}
-.selo-brilho svg { width: 100%; height: 100%; display: block; }
-.selo-brilho .giro { transform-origin: 60px 60px; animation: girar 24s linear infinite; }
-.selo-brilho text { font: 600 12px Poppins, sans-serif; fill: var(--titulo); }
-@keyframes girar { to { transform: rotate(360deg); } }
 
 /* ---------- Sobre ---------- */
 .sobre .miolo { display: grid; grid-template-columns: min(36vw, 400px) minmax(0, 1fr); gap: 72px; align-items: center; }
@@ -128,6 +120,10 @@ svg { flex: none; }
   background: #FFF; border: 1px solid var(--linha); font-size: 13px; line-height: 1.5;
 }
 .selo-metodo b { color: var(--roxo); font-weight: 600; }
+
+.pilulas { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.pilulas span { display: inline-flex; align-items: center; min-height: 48px; padding: 10px 22px; border-radius: 99px; background: var(--linha); color: var(--titulo); font-size: 15px; font-weight: 500; line-height: 1.3; }
+.pilulas span:first-child { background: var(--lavanda); color: var(--roxo); }
 
 /* ---------- Faixa de marcas ---------- */
 .faixa { overflow: hidden; border-bottom: 1px solid var(--linha); padding: 24px 0; }
@@ -247,7 +243,6 @@ html.travado { overflow: hidden; }
   .destaques .miolo { grid-template-columns: minmax(0, 1fr); gap: 32px; }
   .duvidas { grid-template-columns: 1fr 1fr; }
   .capa .miolo { gap: 48px; }
-  .selo-brilho { left: -24px; bottom: -24px; }
   .sobre .miolo { gap: 48px; }
 }
 @media (max-width: 900px) {
@@ -268,7 +263,6 @@ html.travado { overflow: hidden; }
   .capa { padding: 36px 0 56px; }
   .capa .miolo, .sobre .miolo { grid-template-columns: minmax(0, 1fr); gap: 40px; }
   .foto { width: 100%; max-width: 440px; }
-  .selo-brilho { left: 14px; bottom: 14px; width: 120px; height: 120px; }
 }
 @media (max-width: 520px) {
   :root { --margem: 16px; --menu: 60px; }
@@ -292,7 +286,6 @@ html.travado { overflow: hidden; }
   html { scroll-behavior: smooth; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .selo-brilho .giro { animation: none; }
   .faixa .trilho { animation: none; width: auto; justify-content: center; padding: 0 var(--margem); }
   .faixa ul { flex-wrap: wrap; justify-content: center; gap: 12px 32px; }
   .faixa li { margin: 0; }
@@ -579,22 +572,9 @@ function topo(etiqueta, titulo, apoio) {
   return el("div", { class: "topo-secao" }, el("span", { class: "etiqueta" }, etiqueta), el("h2", {}, titulo), apoio && el("p", {}, apoio));
 }
 
-function seloBrilho() {
-  const molde = document.createElement("template");
-  molde.innerHTML = `<div class="selo-brilho" role="img" aria-label="Brilho, aluna Rafa Chagas">
-    <svg viewBox="0 0 120 120" aria-hidden="true">
-      <defs><path id="volta" d="M60 60m-43 0a43 43 0 1 1 86 0a43 43 0 1 1 -86 0"/></defs>
-      <g class="giro"><text><textPath href="#volta" textLength="264" lengthAdjust="spacing">BRILHO · ALUNA RAFA CHAGAS · </textPath></text></g>
-      <circle cx="60" cy="60" r="24" fill="#F0EBFF"/>
-      <path d="M60 45c1.8 9.6 5.4 13.2 15 15c-9.6 1.8-13.2 5.4-15 15c-1.8-9.6-5.4-13.2-15-15c9.6-1.8 13.2-5.4 15-15z" fill="#6B3BF8"/>
-    </svg></div>`;
-  return molde.content.firstChild;
-}
-
 function secaoCapa() {
   const retrato = foto(DADOS.fotoCapa, "Retrato de " + DADOS.nome,
     "Retrato com rosto, luz natural e ambiente real. Sem selfie: a capa mostra o seu nível", "midia/capa.jpg");
-  retrato.append(seloBrilho());
   return el("section", { class: "capa", id: "capa" }, el("div", { class: "miolo" },
     el("div", {},
       el("span", { class: "etiqueta" }, "UGC Creator"),
@@ -623,7 +603,10 @@ function secaoSobre() {
       topo("Sobre mim", DADOS.sobreTitulo),
       el("div", { class: "texto" }, DADOS.sobreTexto.map(t => t ? el("p", {}, t)
         : lacunaLinha("Conte aqui a sua rotina e por que as marcas do seu nicho combinam com você. Duas ou três frases bastam."))),
-      el("span", { class: "selo-metodo" }, "✦ Formada no ", el("b", {}, "Método Profissão do Futuro"), " · aluna da Rafa Chagas"))));
+      el("span", { class: "selo-metodo" }, "✦ Formada no ", el("b", {}, "Método Profissão do Futuro"), " · aluna da Rafa Chagas"),
+      el("div", { class: "pilulas" },
+        DADOS.sobreEtiquetas.map(e => el("span", {}, e)),
+        el("a", { class: "botao", href: canal().href, ...sair(canal().fora) }, icone(canal().desenho), "Fale comigo")))));
 }
 
 /* Uma marca pode ser "Nome" ou { nome: "Nome", logo: "midia/logos/nome.png" } */
@@ -878,7 +861,7 @@ function montar() {
   document.getElementById("fechar").append(icone("fechar", 22));
   ligarMenu();
   document.getElementById("pagina").append(
-    secaoCapa(), linhaDeServicos(), secaoSobre(), faixaDeMarcas(), secaoDestaques(), secaoNichos(), secaoElogios(), secaoContato());
+    secaoCapa(), linhaDeServicos(), secaoSobre(), DADOS.marcas.length ? faixaDeMarcas() : "", secaoDestaques(), secaoNichos(), secaoElogios(), secaoContato());
   document.getElementById("rodape").append(el("div", { class: "miolo" },
     el("span", { class: "marca" }, DADOS.nome), el("span", {}, "UGC creator · aluna da Rafa Chagas")));
   const c = canal();
@@ -956,6 +939,9 @@ const DADOS = {
     "Crio conteúdo que parece recomendação de amiga, e não propaganda. Para isso, o produto entra na minha rotina de verdade: faço exercício regularmente, como com equilíbrio, sem abrir mão das coisas boas, e me visto no esportivo casual, sempre com um acessório diferente que chama a atenção.",
     "Também venho das lives na Twitch. Amo games, séries e tecnologia, que hoje é o meu foco. Se a sua marca faz parte desse universo, a gente já fala a mesma língua."
   ],
+
+  // As etiquetas ao lado do botão "Fale comigo"
+  sobreEtiquetas: ["Estratégia", "Vila Velha, ES · Brasil"],
 
   // Seus 3 MELHORES vídeos. O primeiro é o mais forte.
   // titulo:  curto. É também o nome que aparece nas métricas.
