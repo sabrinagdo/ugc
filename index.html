@@ -148,6 +148,9 @@ svg { flex: none; }
 /* ---------- Vídeos ---------- */
 .quadro { position: relative; aspect-ratio: 9 / 16; border-radius: 16px; background: #ECECE7; }
 .quadro video { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+.quadro .capa-yt { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+.quadro iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: inherit; opacity: 0; pointer-events: none; }
+.quadro iframe.tocando { opacity: 1; }
 .quadro .abrir { position: absolute; inset: 0; width: 100%; border: 0; border-radius: inherit; background: none; }
 .quadro .abrir span {
   position: absolute; right: 12px; bottom: 12px; width: 40px; height: 40px; border-radius: 50%;
@@ -238,7 +241,7 @@ svg { flex: none; }
 .player { width: 100%; height: 100%; max-width: none; max-height: none; padding: 0; border: 0; background: rgba(15, 15, 15, .9); }
 .player[open] { display: grid; place-items: center; }
 .player::backdrop { background: none; }
-.player video { width: min(92vw, calc(86vh * 9 / 16)); width: min(92vw, calc(86dvh * 9 / 16)); aspect-ratio: 9 / 16; background: #000; border-radius: 16px; object-fit: contain; }
+.player video, .player iframe { border: 0; width: min(92vw, calc(86vh * 9 / 16)); width: min(92vw, calc(86dvh * 9 / 16)); aspect-ratio: 9 / 16; background: #000; border-radius: 16px; object-fit: contain; }
 .player .fechar { position: fixed; z-index: 1; top: 14px; right: 14px; width: 46px; height: 46px; border-radius: 50%; border: 0; background: #FFF; color: var(--titulo); display: grid; place-items: center; }
 html.travado { overflow: hidden; }
 
@@ -400,17 +403,87 @@ function foto(caminho, alt, dica, lugar) {
 }
 
 /* ---------- Vídeos ---------- */
-/* Só arquivo de vídeo toca na página. Link de Reels, TikTok ou Drive vira lacuna. */
+/* Tocam na página: link do YouTube e arquivo .mp4. Link de Reels, TikTok ou Drive vira lacuna. */
+function idDoYouTube(c) {
+  const achado = /^https?:\/\/(?:www\.|m\.)?(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:shorts\/|embed\/|live\/|watch\?(?:[^#]*&)?v=))([\w-]{11})/i.exec((c || "").trim());
+  return achado && achado[1];
+}
+function telaDoYouTube(id, ajustes, titulo) {
+  return el("iframe", {
+    src: `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0&${ajustes}`,
+    title: titulo, allow: "autoplay; encrypted-media; fullscreen; picture-in-picture",
+    allowfullscreen: true, referrerpolicy: "strict-origin-when-cross-origin"
+  });
+}
+/* O YouTube só toca dentro de um site publicado. Com o arquivo aberto do computador, abre no YouTube. */
+const noComputador = !/^https?:$/.test(location.protocol);
+
+function quadroDoYouTube(v, id, opcoes) {
+  const { titulo, sozinho, aoResolver } = opcoes;
+  const quadro = el("div", { class: "quadro" });
+  const avisar = existe => aoResolver && aoResolver(existe);
+  const img = el("img", { class: "capa-yt", alt: "" });
+  /* A primeira capa que existir: a sua, a grande do YouTube ou a pequena */
+  const capas = [v.capa && endereco(v.capa), `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`, `https://i.ytimg.com/vi/${id}/hqdefault.jpg`].filter(Boolean);
+  const proxima = () => {
+    if (capas.length) { img.src = capas.shift(); return; }
+    quadro.replaceChildren(lacuna("video", "Não achei este vídeo no YouTube. Confira o link e veja se ele não está como Privado"));
+    avisar(false);
+  };
+  img.addEventListener("error", proxima);
+  /* Vídeo que não existe devolve uma imagem cinza de 120 pixels */
+  img.addEventListener("load", () => { if (img.naturalWidth <= 120) proxima(); else avisar(true); });
+  quadro.carregar = proxima;
+  quadro.append(img, ...frenteDoVideo(v, titulo));
+
+  if (sozinho && !menosMovimento && !noComputador) {
+    let tela = null, naTela = false;
+    const mandar = ordem => tela.contentWindow.postMessage(JSON.stringify(ordem), "*");
+    const tocar = () => {
+      if (tela) { mandar({ event: "command", func: "playVideo", args: "" }); return; }
+      tela = telaDoYouTube(id, `mute=1&loop=1&playlist=${id}&controls=0&disablekb=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`, titulo);
+      tela.tabIndex = -1;
+      tela.setAttribute("aria-hidden", "true");
+      tela.addEventListener("load", () => mandar({ event: "listening", id: 1 }));
+      img.after(tela);
+    };
+    const pausar = () => { if (tela) mandar({ event: "command", func: "pauseVideo", args: "" }); };
+    /* Só aparece por cima da capa quando o vídeo começa de verdade */
+    addEventListener("message", e => {
+      if (!tela || e.source !== tela.contentWindow) return;
+      try { const d = JSON.parse(e.data); if (d.info && d.info.playerState === 1) tela.classList.add("tocando"); } catch (erro) { /* outra mensagem */ }
+    });
+    new IntersectionObserver(([e]) => {
+      naTela = e.isIntersecting;
+      if (naTela && !player.open) tocar(); else pausar();
+    }, { threshold: .4 }).observe(quadro);
+    document.addEventListener("player-abriu", pausar);
+    player.addEventListener("close", () => { if (naTela) tocar(); });
+  }
+  return quadro;
+}
+
+/* O que fica por cima de todo vídeo: o selo de resultado e o botão de assistir */
+function frenteDoVideo(v, titulo) {
+  return [
+    v.res ? el("span", { class: "etiqueta resultado" }, v.res) : "",
+    el("button", { class: "abrir", type: "button", "aria-label": "Assistir com som: " + titulo, onclick: () => abrirPlayer(v.video, titulo) },
+      el("span", {}, icone("play")))
+  ];
+}
+
 const ehLinkDeRede = c => /^https?:/i.test(c) && !/\.(mp4|webm|mov)([?#]|$)/i.test(c);
 
 function quadroDeVideo(v, opcoes) {
+  const id = idDoYouTube(v.video);
+  if (id) return quadroDoYouTube(v, id, opcoes);
   const { titulo, dica, lugar, sozinho, aoResolver } = opcoes;
   const quadro = el("div", { class: "quadro" });
   const avisar = existe => aoResolver && aoResolver(existe);
   const esvaziar = texto => { quadro.replaceChildren(lacuna("video", texto, lugar)); avisar(false); };
 
   if (!v.video || ehLinkDeRede(v.video)) {
-    quadro.carregar = () => esvaziar(v.video ? "Link não toca aqui. Coloque o arquivo .mp4 deste vídeo." : dica);
+    quadro.carregar = () => esvaziar(v.video ? "Link não toca aqui. Coloque o link do YouTube ou o arquivo .mp4 deste vídeo." : dica);
     return quadro;
   }
 
@@ -421,10 +494,7 @@ function quadroDeVideo(v, opcoes) {
   video.addEventListener("error", () => esvaziar(dica));
   video.addEventListener("loadedmetadata", () => avisar(true), { once: true });
 
-  quadro.append(video,
-    v.res ? el("span", { class: "etiqueta resultado" }, v.res) : "",
-    el("button", { class: "abrir", type: "button", "aria-label": "Assistir com som: " + titulo, onclick: () => abrirPlayer(v.video, titulo) },
-      el("span", {}, icone("play"))));
+  quadro.append(video, ...frenteDoVideo(v, titulo));
 
   quadro.carregar = () => { video.src = endereco(v.video) + "#t=0.1"; };
 
@@ -456,18 +526,25 @@ const player = document.getElementById("player");
 const videoGrande = player.querySelector("video");
 
 function abrirPlayer(caminho, titulo) {
+  const id = idDoYouTube(caminho);
+  contarVideo(titulo);
+  if (id && noComputador) { window.open("https://www.youtube.com/watch?v=" + id, "_blank", "noopener"); return; }
   document.querySelectorAll(".quadro video").forEach(v => v.pause());
+  document.dispatchEvent(new Event("player-abriu"));
+  document.documentElement.classList.add("travado");
+  videoGrande.hidden = Boolean(id);
+  if (id) player.append(telaDoYouTube(id, "", titulo));
+  player.showModal();
+  if (id) return;
   videoGrande.src = endereco(caminho);
   videoGrande.muted = false;
   videoGrande.setAttribute("aria-label", titulo);
-  document.documentElement.classList.add("travado");
-  player.showModal();
   const p = videoGrande.play(); if (p) p.catch(() => {});
-  contarVideo(titulo);
 }
 player.addEventListener("click", e => { if (e.target === player) player.close(); });
 document.getElementById("fechar").addEventListener("click", () => player.close());
 player.addEventListener("close", () => {
+  player.querySelectorAll("iframe").forEach(tela => tela.remove());
   videoGrande.pause();
   videoGrande.removeAttribute("src");
   videoGrande.load();
@@ -593,7 +670,7 @@ function fichaDoVideo(v, titulo, detalhe, forte) {
 
 function secaoDestaques() {
   const secao = el("section", { class: "secao destaques", id: "destaques" }, el("div", { class: "miolo" },
-    topo("Destaques", "Meus melhores vídeos", temMouse ? "Passe o mouse pra ver e clique pra assistir com som." : "Toque no vídeo pra assistir com som."),
+    topo("Destaques", "Meus melhores vídeos", !temMouse ? "Toque no vídeo pra assistir com som." : DADOS.destaques.some(v => idDoYouTube(v.video)) ? "Clique no vídeo pra assistir com som." : "Passe o mouse pra ver e clique pra assistir com som."),
     el("ul", { class: "fileira" }, DADOS.destaques.map((v, i) => {
       const titulo = v.titulo || "Destaque " + (i + 1);
       const ficha = fichaDoVideo(v, titulo, [v.nicho, v.formato].filter(Boolean).join(" · "), i === 0);
@@ -822,6 +899,9 @@ function montar() {
    - Campo vazio ("") vira um espaço listrado com uma dica na página.
    - Fotos e vídeos: basta colocar o arquivo na pasta midia com o nome
      que já está escrito aqui. A página acha sozinha.
+   - Vídeo do YouTube: no campo video, troque o caminho pelo link. Ex.:
+     video: "https://youtube.com/shorts/abcdefghijk"
+     No YouTube, deixe o vídeo como Público ou Não listado.
    ===================================================================== */
 const DADOS = {
 
