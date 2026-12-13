@@ -210,7 +210,7 @@ svg { flex: none; }
 .marcas li.lacuna { border: 1px dashed #B9B9B1; font-size: 13px; }
 
 /* ---------- Contato ---------- */
-.contato { text-align: center; }
+.contato { text-align: center; border-top: 1px solid var(--linha); }
 .contato .chamada { margin: 14px auto 28px; max-width: 480px; }
 .contato .botoes { justify-content: center; }
 .orcamento { max-width: 600px; margin: 48px auto 0; padding: 30px; border: 1px solid var(--linha); border-radius: 20px; text-align: left; }
@@ -801,6 +801,9 @@ function secaoNichos() {
     DADOS.nichos.map(blocoDoNicho)));
 }
 
+/* A seção e o link do menu só aparecem quando existir depoimento de verdade */
+const temElogios = () => DADOS.elogios.some(e => e.texto || e.print);
+
 function secaoElogios() {
   const vazio = () => el("div", { class: "elogio lacuna" }, icone("aspas", 28), el("p", {}, "cole aqui a frase ou o print real da marca"));
   const cards = DADOS.elogios.map(e => {
@@ -874,6 +877,7 @@ function ligarMenu() {
     botao.setAttribute("aria-label", abrir ? "Fechar menu" : "Abrir menu");
     botao.replaceChildren(icone(abrir ? "fechar" : "menu", 22));
   };
+  if (!temElogios()) links.querySelector('[href="#elogios"]').remove();
   mudar(false);
   botao.addEventListener("click", () => mudar(!links.classList.contains("aberto")));
   links.addEventListener("click", e => { if (e.target.closest("a")) mudar(false); });
@@ -902,7 +906,7 @@ function montar() {
   document.getElementById("fechar").append(icone("fechar", 22));
   ligarMenu();
   document.getElementById("pagina").append(
-    secaoCapa(), linhaDeServicos(), secaoSobre(), DADOS.marcas.length ? faixaDeMarcas() : "", secaoDestaques(), secaoNichos(), secaoElogios(), secaoContato());
+    secaoCapa(), linhaDeServicos(), secaoSobre(), DADOS.marcas.length ? faixaDeMarcas() : "", secaoDestaques(), secaoNichos(), temElogios() ? secaoElogios() : "", secaoContato());
   document.getElementById("rodape").append(el("div", { class: "miolo" },
     el("span", { class: "marca" }, DADOS.nome), el("span", {}, "UGC creator · aluna da Rafa Chagas")));
   const c = canal();
@@ -1112,7 +1116,8 @@ const DADOS = {
     ] }
   ],
 
-  // Depoimentos REAIS. Preencha texto (a frase da marca) ou print (a imagem do print).
+  // Depoimentos REAIS. Enquanto todos estiverem vazios, a seção e o link do menu ficam escondidos.
+  // Preencha texto (a frase da marca) ou print (a imagem do print).
   // marca: nome da marca. detalhe: o contexto. Ex.: "3 vídeos de anúncio, março de 2026"
   elogios: [
     { texto: "", print: "", marca: "", detalhe: "" },
