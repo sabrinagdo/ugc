@@ -123,9 +123,6 @@ svg { flex: none; }
 /* ---------- Sobre ---------- */
 .sobre .miolo { display: grid; grid-template-columns: min(36vw, 400px) minmax(0, 1fr); gap: 72px; align-items: center; }
 .sobre .texto { display: grid; gap: 14px; margin: 20px 0 26px; max-width: 580px; }
-.diferenciais { display: grid; gap: 14px; margin-bottom: 30px; }
-.diferenciais li { display: flex; gap: 12px; font-size: 15px; }
-.diferenciais svg { margin-top: 1px; }
 .selo-metodo {
   display: inline-block; padding: 10px 20px; border-radius: 99px;
   background: #FFF; border: 1px solid var(--linha); font-size: 13px; line-height: 1.5;
@@ -365,7 +362,6 @@ const DESENHOS = {
   fechar: '<path d="M6 6l12 12M18 6L6 18"/>',
   email: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7l8 6 8-6"/>',
   instagram: '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="16.8" cy="7.2" r=".6" fill="currentColor"/>',
-  check: '<circle cx="12" cy="12" r="12" fill="#141414" stroke="none"/><path d="M7.5 12.3l3 3 6-6.3" stroke="#fff" stroke-width="2"/>',
   whatsapp: '<path fill="currentColor" stroke="none" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>'
 };
 function icone(nome, tamanho) {
@@ -601,7 +597,7 @@ function secaoCapa() {
   retrato.append(seloBrilho());
   return el("section", { class: "capa", id: "capa" }, el("div", { class: "miolo" },
     el("div", {},
-      el("span", { class: "etiqueta" }, "✦ UGC creator · Brilho da Rafa Chagas"),
+      el("span", { class: "etiqueta" }, "UGC Creator"),
       el("h1", {}, DADOS.titulo),
       el("p", { class: "frase" }, DADOS.frase),
       el("div", { class: "botoes" },
@@ -624,10 +620,9 @@ function secaoSobre() {
     foto(DADOS.fotoSobre, DADOS.nome + " no dia a dia",
       "Você no dia a dia: gravando, em casa ou usando um produto. Diferente da foto da capa", "midia/sobre.jpg"),
     el("div", {},
-      topo("Sobre mim", `Prazer, eu sou a ${primeiroNome()}.`),
+      topo("Sobre mim", DADOS.sobreTitulo),
       el("div", { class: "texto" }, DADOS.sobreTexto.map(t => t ? el("p", {}, t)
         : lacunaLinha("Conte aqui a sua rotina e por que as marcas do seu nicho combinam com você. Duas ou três frases bastam."))),
-      el("ul", { class: "diferenciais" }, DADOS.diferenciais.map(d => el("li", {}, icone("check", 22), el("span", {}, d)))),
       el("span", { class: "selo-metodo" }, "✦ Formada no ", el("b", {}, "Método Profissão do Futuro"), " · aluna da Rafa Chagas"))));
 }
 
@@ -952,18 +947,14 @@ const DADOS = {
   fotoCapa: "midia/capa.jpg",
   fotoSobre: "midia/sobre.jpg",
 
-  // Texto do Sobre mim: cada item é um parágrafo.
-  // O segundo está vazio: escreva ali sua rotina e por que as marcas combinam com você.
-  sobreTexto: [
-    "Moro em Vila Velha e crio vídeos verticais pra marcas que querem mostrar o produto em uso, do jeito que o cliente usa de verdade.",
-    ""
-  ],
+  // Título do Sobre mim
+  sobreTitulo: "Oiie, eu sou a Sabrina 💖",
 
-  // Seus três diferenciais
-  diferenciais: [
-    "Estudo a dor do cliente da sua marca antes de escrever.",
-    "O roteiro é meu, e você aprova antes de eu gravar.",
-    "A edição sai pronta pra anúncio, com gancho forte e som tratado."
+  // Texto do Sobre mim: cada item é um parágrafo.
+  sobreTexto: [
+    "Tenho 27 anos, sou UGC Creator e moro em Vila Velha, no Espírito Santo. Venho do social media, então entendo a estratégia da marca antes de ligar a câmera.",
+    "Crio conteúdo que parece recomendação de amiga, e não propaganda. Para isso, o produto entra na minha rotina de verdade: faço exercício regularmente, como com equilíbrio, sem abrir mão das coisas boas, e me visto no esportivo casual, sempre com um acessório diferente que chama a atenção.",
+    "Também venho das lives na Twitch. Amo games, séries e tecnologia, que hoje é o meu foco. Se a sua marca faz parte desse universo, a gente já fala a mesma língua."
   ],
 
   // Seus 3 MELHORES vídeos. O primeiro é o mais forte.
