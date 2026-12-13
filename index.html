@@ -155,12 +155,18 @@ svg { flex: none; }
 .ficha p { font-size: 13px; color: var(--apoio); }
 .ficha.vazia h3 { color: var(--apoio); font-weight: 500; }
 
-.destaques .miolo { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 48px; }
-.destaques .topo-secao p { margin-top: 14px; font-size: 15px; color: var(--apoio); }
-.fileira { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
-.forte .quadro { outline: 3px solid var(--roxo); outline-offset: 4px; }
-.forte .ficha { margin-top: 18px; }
-.legenda-forte { display: block; margin-bottom: 2px; font-size: 13px; font-weight: 600; color: var(--roxo); }
+.destaques .topo-secao p { margin-top: 12px; color: var(--apoio); }
+.casos { display: grid; gap: 72px; margin-top: 48px; }
+.caso { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: clamp(40px, 7vw, 96px); align-items: center; }
+.caso:nth-child(even) { grid-template-columns: minmax(0, 1fr) 300px; }
+.caso:nth-child(even) .quadro { order: 2; }
+.numero { margin: 14px 0 18px; font-size: 16px; color: var(--apoio); }
+.numero strong { display: block; font-size: clamp(44px, 5.4vw, 64px); font-weight: 600; line-height: 1.1; letter-spacing: -.045em; color: var(--titulo); }
+.caso h3 { margin-bottom: 8px; font-size: 22px; }
+.caso dl { margin-top: 24px; border-bottom: 1px solid var(--linha); }
+.caso dl div { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 4px 16px; padding: 12px 0; border-top: 1px solid var(--linha); font-size: 14px; }
+.caso dt { font-weight: 600; color: var(--titulo); }
+.caso dd { margin: 0; }
 
 /* ---------- Nichos ---------- */
 .nichos { border-top: 1px solid var(--linha); }
@@ -240,7 +246,6 @@ html.travado { overflow: hidden; }
 
 /* ---------- Telas menores ---------- */
 @media (max-width: 1040px) {
-  .destaques .miolo { grid-template-columns: minmax(0, 1fr); gap: 32px; }
   .duvidas { grid-template-columns: 1fr 1fr; }
   .capa .miolo { gap: 48px; }
   .sobre .miolo { gap: 48px; }
@@ -263,17 +268,15 @@ html.travado { overflow: hidden; }
   .capa { padding: 36px 0 56px; }
   .capa .miolo, .sobre .miolo { grid-template-columns: minmax(0, 1fr); gap: 40px; }
   .foto { width: 100%; max-width: 440px; }
+  .casos { gap: 64px; margin-top: 36px; }
+  .caso, .caso:nth-child(even) { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .caso:nth-child(even) .quadro { order: 0; }
+  .caso .quadro { width: 100%; max-width: 300px; }
+  .caso dl div { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 520px) {
   :root { --margem: 16px; --menu: 60px; }
-  .fileira, .carrossel { margin-right: -16px; padding-right: 16px; }
-  .fileira {
-    display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
-    margin-left: -16px; padding: 8px 16px; scroll-padding-left: 16px; overscroll-behavior-x: contain;
-  }
-  .fileira::-webkit-scrollbar { display: none; }
-  .fileira > li { flex: 0 0 76%; scroll-snap-align: start; }
-  .carrossel { gap: 14px; }
+  .carrossel { margin-right: -16px; padding-right: 16px; gap: 14px; }
   .carrossel > li { flex-basis: 76%; }
   .nicho { padding-top: 48px; }
   .contato .botoes .botao { width: 100%; }
@@ -632,12 +635,11 @@ function faixaDeMarcas() {
     el("ul", { class: "copia", "aria-hidden": "true" }, lista.map(item))));
 }
 
-function fichaDoVideo(v, titulo, detalhe, forte) {
+function fichaDoVideo(v, titulo, detalhe) {
   const ficha = el("div", { class: "ficha" });
   ficha.mostrar = existe => {
     ficha.classList.toggle("vazia", !existe);
     ficha.replaceChildren(...[
-      forte && el("span", { class: "legenda-forte" }, "✦ o mais forte"),
       el("h3", {}, existe || v.titulo ? titulo : "Título curto do vídeo"),
       (detalhe || !existe) && el("p", {}, detalhe || "nicho · formato")
     ].filter(Boolean));
@@ -648,16 +650,15 @@ function fichaDoVideo(v, titulo, detalhe, forte) {
 
 function secaoDestaques() {
   const secao = el("section", { class: "secao destaques", id: "destaques" }, el("div", { class: "miolo" },
-    topo("Destaques", "Meus melhores vídeos", !temMouse ? "Toque no vídeo pra assistir com som." : DADOS.destaques.some(v => idDoYouTube(v.video)) ? "Clique no vídeo pra assistir com som." : "Passe o mouse pra ver e clique pra assistir com som."),
-    el("ul", { class: "fileira" }, DADOS.destaques.map((v, i) => {
-      const titulo = v.titulo || "Destaque " + (i + 1);
-      const ficha = fichaDoVideo(v, titulo, [v.nicho, v.formato].filter(Boolean).join(" · "), i === 0);
-      return el("li", { class: i === 0 && "forte" },
-        quadroDeVideo(v, {
-          titulo, sozinho: i === 0, lugar: `midia/destaques/${i + 1}.mp4`, aoResolver: ficha.mostrar,
-          dica: i === 0 ? "Aqui vai o seu vídeo mais forte" : "Os melhores na frente, não os mais recentes"
-        }), ficha);
-    }))));
+    topo("Destaques", "Meus melhores vídeos", DADOS.destaquesTexto),
+    el("div", { class: "casos" }, DADOS.destaques.map((v, i) => el("article", { class: "caso" },
+      quadroDeVideo(v, { titulo: v.titulo, sozinho: i === 0, dica: "O vídeo entra aqui em breve" }),
+      el("div", {},
+        el("span", { class: "etiqueta" }, v.rede),
+        el("p", { class: "numero" }, el("strong", {}, v.numero), "visualizações"),
+        el("h3", {}, v.titulo),
+        el("p", {}, v.texto),
+        el("dl", {}, v.detalhes.map(d => el("div", {}, el("dt", {}, d.nome), el("dd", {}, d.texto))))))))));
   chegandoPerto.observe(secao);
   return secao;
 }
@@ -943,15 +944,41 @@ const DADOS = {
   // As etiquetas ao lado do botão "Fale comigo"
   sobreEtiquetas: ["Estratégia", "Vila Velha, ES · Brasil"],
 
-  // Seus 3 MELHORES vídeos. O primeiro é o mais forte.
-  // titulo:  curto. É também o nome que aparece nas métricas.
-  // formato: ADS, review, unboxing, tutorial ou nativo
-  // capa:    opcional, uma imagem pra mostrar antes do vídeo tocar
-  // res:     opcional, só resultado REAL. Ex.: "116 vendas"
+  // A frase embaixo de "Meus melhores vídeos"
+  destaquesTexto: "Dois vídeos, mais de 118 mil visualizações somadas.",
+
+  // Seus MELHORES vídeos, um case por vídeo. O primeiro é o mais forte e toca sozinho, sem som.
+  // video:  cole aqui o link do YouTube. Vazio = aparece o espaço listrado.
+  // titulo: é também o nome que aparece nas métricas.
+  // numero: só resultado REAL.
+  // capa:   opcional, uma imagem sua no lugar da capa do YouTube.
   destaques: [
-    { titulo: "", nicho: "", formato: "", video: "midia/destaques/1.mp4", capa: "", res: "" },
-    { titulo: "", nicho: "", formato: "", video: "midia/destaques/2.mp4", capa: "", res: "" },
-    { titulo: "", nicho: "", formato: "", video: "midia/destaques/3.mp4", capa: "", res: "" }
+    {
+      video: "",
+      capa: "",
+      rede: "Instagram",
+      numero: "+79 mil",
+      titulo: "Inauguração da Havan",
+      texto: "A abertura de uma loja virou um vídeo que muita gente quis ver.",
+      detalhes: [
+        { nome: "Formato", texto: "Cobertura de inauguração, conteúdo autoral" },
+        { nome: "O que eu fiz", texto: "Ideia, gravação e edição" },
+        { nome: "Pra sua marca", texto: "O mesmo olhar para inaugurações, lançamentos e ações em loja" }
+      ]
+    },
+    {
+      video: "",
+      capa: "",
+      rede: "TikTok",
+      numero: "+39 mil",
+      titulo: "Inauguração da Academia Wellness",
+      texto: "Uma academia nova, pelo olhar de quem tem o exercício na rotina.",
+      detalhes: [
+        { nome: "Formato", texto: "Cobertura de inauguração, conteúdo autoral" },
+        { nome: "O que eu fiz", texto: "Ideia, gravação e edição" },
+        { nome: "Pra sua marca", texto: "O mesmo olhar para academias, estúdios e marcas de bem-estar" }
+      ]
+    }
   ],
 
   // Seus nichos. Cada um precisa de pelo menos 3 vídeos: com menos, apague o bloco do nicho.
