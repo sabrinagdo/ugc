@@ -710,6 +710,7 @@ function blocoDoNicho(nicho) {
   const trilho = el("ul", { class: "carrossel", "aria-label": "Vídeos de " + nicho.nome });
   const voltar = el("button", { type: "button", "aria-label": "Vídeos anteriores de " + nicho.nome }, icone("esquerda"));
   const avancar = el("button", { type: "button", "aria-label": "Próximos vídeos de " + nicho.nome }, icone("direita"));
+  const setas = el("div", { class: "setas", hidden: true }, voltar, avancar);
 
   /* Completa até 4 espaços, pra fileira nunca ficar pela metade enquanto faltam vídeos */
   const lista = nicho.videos.slice();
@@ -733,6 +734,8 @@ function blocoDoNicho(nicho) {
     const total = cards.filter(c => c.existe).length;
     conta.textContent = total === 1 ? "1 vídeo" : total + " vídeos";
     minimo.hidden = total >= 3;
+    /* As setas só aparecem quando há mais de 4 vídeos */
+    setas.hidden = total <= 4;
     /* Com 3 ou mais vídeos reais, os espaços vazios somem */
     cards.forEach(c => { c.hidden = !c.existe && total >= 3; });
     atualizarSetas();
@@ -755,7 +758,7 @@ function blocoDoNicho(nicho) {
   const bloco = el("section", { class: "nicho", id: "nicho-" + simplificar(nicho.nome), "aria-label": nome },
     el("div", { class: "nicho-topo" },
       el("div", { class: "nicho-nome" }, el("h3", {}, nome), conta, minimo),
-      el("div", { class: "setas" }, voltar, avancar)),
+      setas),
     trilho);
   chegandoPerto.observe(bloco);
   return bloco;
@@ -795,7 +798,7 @@ function arrastavel(trilho, suave) {
 
 function secaoNichos() {
   return el("section", { class: "secao nichos", id: "nichos" }, el("div", { class: "miolo" },
-    topo("Nichos", "Ache o vídeo do seu nicho"),
+    topo("Nichos", "Qual é o seu nicho?"),
     el("nav", { class: "atalhos", "aria-label": "Nichos" }, DADOS.nichos.map(n =>
       el("a", { href: "#nicho-" + simplificar(n.nome) }, maiuscula(n.nome)))),
     DADOS.nichos.map(blocoDoNicho)));
@@ -1046,13 +1049,19 @@ const DADOS = {
   // Seus nichos. Cada um precisa de pelo menos 3 vídeos: com menos, apague o bloco do nicho.
   // Pra ter mais vídeos, copie uma linha e mude o número do arquivo.
   // Link direto pra mandar nas plataformas: seusite.com/?c=beleza (espaço vira hífen, sem acento:
-  // ?c=casa-e-decoracao)
+  // ?c=experiencias)
   nichos: [
-    { nome: "beleza", videos: [
-      { titulo: "", formato: "", video: "midia/nichos/beleza/1.mp4", capa: "" },
-      { titulo: "", formato: "", video: "midia/nichos/beleza/2.mp4", capa: "" },
-      { titulo: "", formato: "", video: "midia/nichos/beleza/3.mp4", capa: "" },
-      { titulo: "", formato: "", video: "midia/nichos/beleza/4.mp4", capa: "" }
+    { nome: "tech", videos: [
+      { titulo: "", formato: "", video: "midia/nichos/tech/1.mp4", capa: "" },
+      { titulo: "", formato: "", video: "midia/nichos/tech/2.mp4", capa: "" },
+      { titulo: "", formato: "", video: "midia/nichos/tech/3.mp4", capa: "" },
+      { titulo: "", formato: "", video: "midia/nichos/tech/4.mp4", capa: "" }
+    ] },
+    { nome: "fitness", videos: [
+      { titulo: "", formato: "", video: "midia/nichos/fitness/1.mp4", capa: "" },
+      { titulo: "", formato: "", video: "midia/nichos/fitness/2.mp4", capa: "" },
+      { titulo: "", formato: "", video: "midia/nichos/fitness/3.mp4", capa: "" },
+      { titulo: "", formato: "", video: "midia/nichos/fitness/4.mp4", capa: "" }
     ] },
     { nome: "skincare", videos: [
       { titulo: "", formato: "", video: "midia/nichos/skincare/1.mp4", capa: "" },
@@ -1072,47 +1081,11 @@ const DADOS = {
       { titulo: "", formato: "", video: "midia/nichos/moda/3.mp4", capa: "" },
       { titulo: "", formato: "", video: "midia/nichos/moda/4.mp4", capa: "" }
     ] },
-    { nome: "casa e decoração", videos: [
-      { titulo: "", formato: "", video: "midia/nichos/casa e decoração/1.mp4", capa: "" },
-      { titulo: "", formato: "", video: "midia/nichos/casa e decoração/2.mp4", capa: "" },
-      { titulo: "", formato: "", video: "midia/nichos/casa e decoração/3.mp4", capa: "" },
-      { titulo: "", formato: "", video: "midia/nichos/casa e decoração/4.mp4", capa: "" }
-    ] },
-    { nome: "comida", videos: [
-      { titulo: "", formato: "", video: "midia/nichos/comida/1.mp4", capa: "" },
-      { titulo: "", formato: "", video: "midia/nichos/comida/2.mp4", capa: "" },
-      { titulo: "", formato: "", video: "midia/nichos/comida/3.mp4", capa: "" },
-      { titulo: "", formato: "", video: "midia/nichos/comida/4.mp4", capa: "" }
-    ] },
-    { nome: "fitness", videos: [
-      { titulo: "", formato: "", video: "midia/nichos/fitness/1.mp4", capa: "" },
-      { titulo: "", formato: "", video: "midia/nichos/fitness/2.mp4", capa: "" },
-      { titulo: "", formato: "", video: "midia/nichos/fitness/3.mp4", capa: "" },
-      { titulo: "", formato: "", video: "midia/nichos/fitness/4.mp4", capa: "" }
-    ] },
-    { nome: "suplementos", videos: [
-      { titulo: "", formato: "", video: "midia/nichos/suplementos/1.mp4", capa: "" },
-      { titulo: "", formato: "", video: "midia/nichos/suplementos/2.mp4", capa: "" },
-      { titulo: "", formato: "", video: "midia/nichos/suplementos/3.mp4", capa: "" },
-      { titulo: "", formato: "", video: "midia/nichos/suplementos/4.mp4", capa: "" }
-    ] },
-    { nome: "tech", videos: [
-      { titulo: "", formato: "", video: "midia/nichos/tech/1.mp4", capa: "" },
-      { titulo: "", formato: "", video: "midia/nichos/tech/2.mp4", capa: "" },
-      { titulo: "", formato: "", video: "midia/nichos/tech/3.mp4", capa: "" },
-      { titulo: "", formato: "", video: "midia/nichos/tech/4.mp4", capa: "" }
-    ] },
-    { nome: "games", videos: [
-      { titulo: "", formato: "", video: "midia/nichos/games/1.mp4", capa: "" },
-      { titulo: "", formato: "", video: "midia/nichos/games/2.mp4", capa: "" },
-      { titulo: "", formato: "", video: "midia/nichos/games/3.mp4", capa: "" },
-      { titulo: "", formato: "", video: "midia/nichos/games/4.mp4", capa: "" }
-    ] },
-    { nome: "viagem", videos: [
-      { titulo: "", formato: "", video: "midia/nichos/viagem/1.mp4", capa: "" },
-      { titulo: "", formato: "", video: "midia/nichos/viagem/2.mp4", capa: "" },
-      { titulo: "", formato: "", video: "midia/nichos/viagem/3.mp4", capa: "" },
-      { titulo: "", formato: "", video: "midia/nichos/viagem/4.mp4", capa: "" }
+    { nome: "experiências", videos: [
+      { titulo: "", formato: "", video: "midia/nichos/experiências/1.mp4", capa: "" },
+      { titulo: "", formato: "", video: "midia/nichos/experiências/2.mp4", capa: "" },
+      { titulo: "", formato: "", video: "midia/nichos/experiências/3.mp4", capa: "" },
+      { titulo: "", formato: "", video: "midia/nichos/experiências/4.mp4", capa: "" }
     ] }
   ],
 
