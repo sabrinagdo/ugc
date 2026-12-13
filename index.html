@@ -45,7 +45,7 @@ h2 { font-size: clamp(28px, 3.6vw, 42px); font-weight: 600; line-height: 1.12; l
 h3 { font-weight: 600; letter-spacing: -.03em; line-height: 1.3; }
 p { text-wrap: pretty; }
 a { color: inherit; text-decoration: none; }
-button, input { font: inherit; color: inherit; }
+button, input, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 ul { list-style: none; padding: 0; }
 img, video { display: block; }
@@ -225,24 +225,22 @@ svg { flex: none; }
 .cartao:first-child li::before { background: var(--lavanda); }
 
 /* ---------- Contato ---------- */
-.contato { text-align: center; border-top: 1px solid var(--linha); }
-.contato .chamada { margin: 14px auto 28px; max-width: 480px; }
-.contato .botoes { justify-content: center; }
-.orcamento { max-width: 600px; margin: 48px auto 0; padding: 30px; border: 1px solid var(--linha); border-radius: 20px; text-align: left; }
+.contato { border-top: 1px solid var(--linha); }
+.contato .miolo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: clamp(40px, 7vw, 96px); align-items: center; }
+.contato .chamada { margin: 14px 0 28px; max-width: 420px; }
+.contato .botoes { flex-direction: column; max-width: 320px; }
+.orcamento { padding: 30px; border: 1px solid var(--linha); border-radius: 20px; }
 .orcamento h3 { font-size: 20px; margin-bottom: 20px; }
 .campos { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 24px; margin-bottom: 26px; }
 .campos label { font-size: 14px; color: var(--apoio); }
 .campos label.largo { grid-column: 1 / -1; }
-.campos input { display: block; width: 100%; min-height: 44px; padding: 6px 0; border: 0; border-bottom: 1px solid #8A8A84; border-radius: 0; background: none; font-size: 16px; color: var(--titulo); }
-.campos input:focus { outline: none; border-bottom-color: var(--roxo); box-shadow: 0 1px 0 var(--roxo); }
+.campos input, .campos textarea { display: block; width: 100%; min-height: 44px; padding: 6px 0; border: 0; border-bottom: 1px solid #8A8A84; border-radius: 0; background: none; font-size: 16px; color: var(--titulo); }
+.campos textarea { min-height: 96px; line-height: 1.5; resize: vertical; }
+.campos input:focus, .campos textarea:focus { outline: none; border-bottom-color: var(--roxo); box-shadow: 0 1px 0 var(--roxo); }
 .armadilha { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 .falhou { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--linha); font-size: 15px; }
 .falhou .botao { margin-top: 12px; }
 .recebi { font-size: 20px; font-weight: 600; letter-spacing: -.03em; color: var(--titulo); text-align: center; padding: 24px 0; }
-.duvidas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin-top: 64px; text-align: left; }
-.duvidas > div { border-top: 1px solid #CFCFC8; padding-top: 18px; }
-.duvidas h3 { font-size: 15px; margin-bottom: 8px; }
-.duvidas p { font-size: 14px; }
 
 .rodape { border-top: 1px solid var(--linha); padding: 28px 0 92px; font-size: 13px; color: var(--apoio); }
 .rodape .miolo { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 24px; }
@@ -265,7 +263,6 @@ html.travado { overflow: hidden; }
 
 /* ---------- Telas menores ---------- */
 @media (max-width: 1040px) {
-  .duvidas { grid-template-columns: 1fr 1fr; }
   .capa .miolo { gap: 48px; }
   .sobre .miolo { gap: 48px; }
 }
@@ -285,7 +282,7 @@ html.travado { overflow: hidden; }
 @media (max-width: 720px) {
   .secao { padding: 64px 0; }
   .capa { padding: 36px 0 56px; }
-  .capa .miolo, .sobre .miolo { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .capa .miolo, .sobre .miolo, .contato .miolo { grid-template-columns: minmax(0, 1fr); gap: 40px; }
   .foto { width: 100%; max-width: 440px; }
   .destaques-topo { margin-bottom: 28px; }
   .caso { grid-template-columns: minmax(0, 1fr); gap: 24px; align-content: start; }
@@ -297,9 +294,9 @@ html.travado { overflow: hidden; }
   .carrossel { margin-right: -16px; padding-right: 16px; gap: 14px; }
   .carrossel > li { flex-basis: 76%; }
   .nicho { padding-top: 48px; }
-  .contato .botoes .botao { width: 100%; }
+  .contato .botoes { max-width: none; }
   .orcamento { padding: 22px 18px; }
-  .campos, .duvidas { grid-template-columns: minmax(0, 1fr); }
+  .campos { grid-template-columns: minmax(0, 1fr); }
   .zap-fixo { right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); }
 }
 
@@ -583,9 +580,10 @@ function canal(assunto = "vídeos pra minha marca") {
     const mensagem = `Oi, ${primeiroNome()}! Vi seu portfólio e quero conversar sobre ${assunto}.`;
     return { href: `https://wa.me/${numero}?text=${encodeURIComponent(mensagem)}`, desenho: "whatsapp", rotulo: "Chamar no WhatsApp", fora: true };
   }
-  return { href: `mailto:${DADOS.email}?subject=${encodeURIComponent("Vídeos UGC pra minha marca")}`, desenho: "email", rotulo: "Mandar e-mail", fora: false };
+  return { href: linkEmail(), desenho: "email", rotulo: "Mandar e-mail", fora: false };
 }
 const sair = fora => fora ? { target: "_blank", rel: "noopener" } : {};
+const linkEmail = () => `mailto:${DADOS.email}?subject=${encodeURIComponent("Vídeos UGC pra minha marca")}`;
 function botaoCanal() {
   const c = canal();
   return el("a", { class: "botao", href: c.href, ...sair(c.fora) }, icone(c.desenho), c.rotulo);
@@ -840,19 +838,19 @@ function secaoElogios() {
 }
 
 function formulario() {
-  const campo = (rotulo, nome, extra, largo) =>
-    el("label", { class: largo && "largo" }, rotulo, el("input", { name: nome, required: true, ...extra }));
+  const campo = (rotulo, nome, extra, tag) =>
+    el("label", { class: tag && "largo" }, rotulo, el(tag || "input", { name: nome, required: true, ...extra }));
   const enviar = el("button", { class: "botao", type: "submit" }, "Pedir orçamento");
   const falhou = el("div", { class: "falhou", role: "alert", hidden: true },
     el("p", {}, "Não consegui enviar agora. Me chama direto que eu te respondo por lá."), botaoCanal());
   const form = el("form", { class: "orcamento" },
-    el("h3", {}, "Me conta o que você precisa"),
+    el("h3", {}, "Me conta sobre o projeto"),
     el("div", { class: "campos" },
-      campo("Como você se chama?", "nome", { autocomplete: "name" }),
-      campo("De qual empresa?", "empresa", { autocomplete: "organization" }),
-      campo("Qual produto vai aparecer no vídeo?", "produto", {}, true),
-      campo("Pra quando você precisa?", "prazo", {}),
-      campo("Seu WhatsApp", "whatsapp", { type: "tel", autocomplete: "tel", inputmode: "tel" })),
+      campo("Seu nome", "nome", { autocomplete: "name" }),
+      campo("Empresa", "empresa", { autocomplete: "organization" }),
+      campo("E-mail", "email", { type: "email", autocomplete: "email" }),
+      campo("WhatsApp", "whatsapp", { type: "tel", autocomplete: "tel", inputmode: "tel" }),
+      campo("O que você precisa?", "mensagem", { rows: 3 }, "textarea")),
     el("div", { class: "armadilha", "aria-hidden": "true" }, el("input", { name: "_gotcha", tabindex: "-1", autocomplete: "off" })),
     enviar, falhou);
   form.addEventListener("submit", async e => {
@@ -888,13 +886,13 @@ function secaoServicos() {
 function secaoContato() {
   const usuario = DADOS.instagram.replace(/^@/, "");
   return el("section", { class: "secao contato", id: "contato" }, el("div", { class: "miolo" },
-    topo("Contato", "Bora fazer o vídeo da sua marca?"),
-    el("p", { class: "chamada" }, "Me chama, conta qual é o produto e pra quando você precisa dos vídeos."),
-    el("div", { class: "botoes" }, botaoCanal(),
-      usuario && el("a", { class: "botao claro", href: "https://instagram.com/" + usuario, ...sair(true) }, icone("instagram"), "@" + usuario)),
-    DADOS.formspree && formulario(),
-    el("div", { class: "duvidas" }, DADOS.duvidas.map(d => el("div", {},
-      el("h3", {}, d.pergunta), d.resposta ? el("p", {}, d.resposta) : lacunaLinha(d.dica || "Escreva aqui a sua regra"))))));
+    el("div", {},
+      topo("Contato", "Bora fazer o vídeo da sua marca?"),
+      el("p", { class: "chamada" }, "Me chama, conta qual é o produto e pra quando você precisa dos vídeos."),
+      el("div", { class: "botoes" }, botaoCanal(),
+        canal().fora && DADOS.email && el("a", { class: "botao claro", href: linkEmail() }, icone("email"), DADOS.email),
+        usuario && el("a", { class: "botao claro", href: "https://instagram.com/" + usuario, ...sair(true) }, icone("instagram"), "@" + usuario))),
+    DADOS.formspree && formulario()));
 }
 
 /* ---------- Menu ---------- */
@@ -968,7 +966,7 @@ const DADOS = {
   // WhatsApp com DDD. Se deixar "", o botão vira e-mail.
   whatsapp: "27996940367",
 
-  // E-mail: só aparece na página se o WhatsApp acima estiver vazio
+  // E-mail: um dos botões do Contato. Sem WhatsApp, vira o botão principal.
   email: "contato@sabrinagodio.com",
 
   // Link do site, depois de publicado (pra você ter anotado aqui).
@@ -1155,15 +1153,7 @@ const DADOS = {
   // Marcas que você já atendeu. Aparecem na faixa que rola e embaixo dos depoimentos.
   // Só o nome:  "Marca X",
   // Com logo:   { nome: "Marca X", logo: "midia/logos/marca-x.png" },
-  marcas: [],
-
-  // As 4 dúvidas. A dica só aparece enquanto a resposta estiver vazia.
-  duvidas: [
-    { pergunta: "Onde posso usar o conteúdo?", resposta: "", dica: "Diga onde a marca pode usar: redes sociais, site, anúncios pagos" },
-    { pergunta: "Por quanto tempo?", resposta: "", dica: "Diga por quantos meses a marca pode usar o vídeo" },
-    { pergunta: "Tem exclusividade?", resposta: "", dica: "Diga se você grava pra concorrentes e como funciona a exclusividade" },
-    { pergunta: "Qual é o prazo?", resposta: "Entrego os vídeos em 5 dias.", dica: "Diga em quantos dias você entrega" }
-  ]
+  marcas: []
 };
 
 montar();
