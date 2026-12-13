@@ -655,7 +655,7 @@ function secaoDestaques() {
       quadroDeVideo(v, { titulo: v.titulo, sozinho: i === 0, dica: "O vídeo entra aqui em breve" }),
       el("div", {},
         el("span", { class: "etiqueta" }, v.rede),
-        el("p", { class: "numero" }, el("strong", {}, v.numero), "visualizações"),
+        el("p", { class: "numero" }, el("strong", {}, v.numero), v.medida || "visualizações"),
         el("h3", {}, v.titulo),
         el("p", {}, v.texto),
         el("dl", {}, v.detalhes.map(d => el("div", {}, el("dt", {}, d.nome), el("dd", {}, d.texto))))))))));
@@ -945,12 +945,13 @@ const DADOS = {
   sobreEtiquetas: ["Estratégia", "Vila Velha, ES · Brasil"],
 
   // A frase embaixo de "Meus melhores vídeos"
-  destaquesTexto: "Dois vídeos, mais de 118 mil visualizações somadas.",
+  destaquesTexto: "Mais de 118 mil visualizações em conteúdo autoral e uma parceria em tecnologia.",
 
   // Seus MELHORES vídeos, um case por vídeo. O primeiro é o mais forte e toca sozinho, sem som.
   // video:  cole aqui o link do YouTube. Vazio = aparece o espaço listrado.
   // titulo: é também o nome que aparece nas métricas.
   // numero: só resultado REAL.
+  // medida: o que o número conta. Sem esse campo, aparece "visualizações".
   // capa:   opcional, uma imagem sua no lugar da capa do YouTube.
   destaques: [
     {
@@ -964,6 +965,20 @@ const DADOS = {
         { nome: "Formato", texto: "Cobertura de inauguração, conteúdo autoral" },
         { nome: "O que eu fiz", texto: "Ideia, gravação e edição" },
         { nome: "Pra sua marca", texto: "O mesmo olhar para inaugurações, lançamentos e ações em loja" }
+      ]
+    },
+    {
+      video: "",
+      capa: "",
+      rede: "Instagram · Parceria",
+      numero: "9,3%",
+      medida: "de engajamento",
+      titulo: "Photoroom: anúncios com IA",
+      texto: "Como usar a nova ferramenta de criar vídeos e anúncios com IA, explicada na prática.",
+      detalhes: [
+        { nome: "Formato", texto: "Tutorial, parceria com a marca" },
+        { nome: "O que eu fiz", texto: "Ideia, gravação e edição" },
+        { nome: "Pra sua marca", texto: "O mesmo formato para apps, ferramentas e lançamentos de tecnologia" }
       ]
     },
     {
