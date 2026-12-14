@@ -35,6 +35,9 @@
   --verde-claro: #EEF1E6;
   --barra: #F6F5F1;
   --menu: 56px;
+  /* Cursores: seta grafite com estrelinha verde, e a estrela rosa no que é clicável */
+  --seta: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M3 2v18.500l4.500-4.200 3.200 7.200 3.300-1.500-3.200-7h6.200z' fill='%233A3A3A' stroke='%23FFF' stroke-width='1.500' stroke-linejoin='round'/%3E%3Cpath d='M25.500 5c.6 4.200 1.800 5.400 6 6-4.200.6-5.400 1.800-6 6-.6-4.200-1.800-5.400-6-6 4.200-.6 5.400-1.800 6-6z' fill='%236C7C50' stroke='%23FFF' stroke-width='1'/%3E%3C/svg%3E") 3 2, default;
+  --estrela: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M16 1c1.500 10.500 4.500 13.500 15 15-10.500 1.500-13.500 4.500-15 15-1.500-10.500-4.500-13.500-15-15C11.500 14.500 14.500 11.500 16 1z' fill='%23E45592' stroke='%23FFF' stroke-width='1.500' stroke-linejoin='round'/%3E%3C/svg%3E") 16 16, pointer;
 }
 
 * { box-sizing: border-box; margin: 0; }
@@ -52,7 +55,9 @@ h3 { letter-spacing: -.01em; line-height: 1.3; }
 p { text-wrap: pretty; }
 a { color: inherit; text-decoration: none; }
 button, input, textarea { font: inherit; color: inherit; }
-button { cursor: pointer; }
+html, dialog { cursor: var(--seta); }
+a, button { cursor: var(--estrela); }
+input, textarea { cursor: text; }
 ul { list-style: none; padding: 0; }
 img, video { display: block; }
 svg { flex: none; }
@@ -86,7 +91,7 @@ svg { flex: none; }
 .botao.rosa:hover { background: #9C2659; border-color: #9C2659; }
 .botao.verde { background: var(--verde); border-color: var(--verde); }
 .botao.verde:hover { background: #5B6943; border-color: #5B6943; }
-.botao:disabled { opacity: .6; cursor: default; }
+.botao:disabled { opacity: .6; cursor: var(--seta); }
 
 /* ---------- Lacunas: o espaço listrado que some quando o material chega ---------- */
 .lacuna {
@@ -167,7 +172,7 @@ svg { flex: none; }
 .pontos span { width: 6px; height: 6px; border-radius: 50%; background: #CFCCC5; transition: background .3s; }
 .pontos .atual { background: var(--verde); }
 .sobre .miolo { display: grid; grid-template-columns: min(38vw, 424px) minmax(0, 1fr); gap: 72px; align-items: center; }
-.sobre { background: var(--barra); }
+.sobre { padding: 52px 0; background: var(--barra); }
 .sobre .texto strong { font-weight: 600; color: var(--titulo); }
 .sobre .texto { display: grid; gap: 14px; margin: 20px 0 26px; max-width: 580px; }
 .selo-metodo {
@@ -176,14 +181,17 @@ svg { flex: none; }
 }
 .selo-metodo b { color: var(--rosa-escuro); font-weight: 600; }
 
+/* O selo e os botões terminam alinhados, em qualquer idioma */
+.assinatura { display: grid; width: fit-content; max-width: 100%; }
+.assinatura .selo-metodo { text-align: center; }
 .pilulas { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.pilulas > * { flex: 1 0 auto; justify-content: center; }
 .pilulas span { display: inline-flex; align-items: center; min-height: 48px; padding: 10px 22px; border: 1px solid #CBC8C1; border-radius: 99px; background: #FFF; color: var(--titulo); font-size: 15px; font-weight: 500; line-height: 1.3; }
 .pilulas span:first-child { background: var(--verde-claro); border-color: var(--verde); color: var(--verde-escuro); }
 
 /* ---------- Faixa de marcas ---------- */
 .faixa { overflow: hidden; border-bottom: 1px solid var(--linha); padding: 24px 0; }
 .faixa .trilho { display: flex; width: max-content; animation: correr 60s linear infinite; }
-.faixa:hover .trilho { animation-play-state: paused; }
 .faixa ul { display: flex; align-items: center; }
 .faixa li { margin-right: 52px; font-size: 16px; font-weight: 500; color: var(--apoio); white-space: nowrap; }
 .faixa li .lacuna { font-size: 13px; font-weight: 400; }
@@ -197,7 +205,8 @@ svg { flex: none; }
 @keyframes correr { to { transform: translateX(-50%); } }
 
 /* ---------- Vídeos ---------- */
-.quadro { position: relative; aspect-ratio: 9 / 16; border-radius: 16px; background: #F3EADD; }
+.quadro { position: relative; aspect-ratio: 9 / 16; border-radius: 16px; overflow: hidden; background: #F3EADD; }
+.quadro .abrir:focus-visible { outline-offset: -4px; }
 .quadro video { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
 .quadro .capa-yt { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
 .quadro iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: inherit; opacity: 0; pointer-events: none; }
@@ -250,7 +259,7 @@ svg { flex: none; }
 .setas { display: flex; gap: 8px; }
 .setas button { width: 44px; height: 44px; border-radius: 50%; border: 1px solid #CDB99C; background: #FFF; display: grid; place-items: center; }
 .setas button:hover:not(:disabled) { border-color: var(--titulo); }
-.setas button:disabled { opacity: .35; cursor: default; }
+.setas button:disabled { opacity: .35; cursor: var(--seta); }
 .carrossel {
   display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory;
   scrollbar-width: none; overscroll-behavior-x: contain;
@@ -286,16 +295,20 @@ svg { flex: none; }
 .cartao li { position: relative; padding-left: 16px; }
 .cartao li::before { content: ""; position: absolute; left: 0; top: .6em; width: 5px; height: 5px; border-radius: 50%; background: var(--rosa-escuro); }
 .cartao .botao { margin-top: auto; }
-.cartao:first-child { background: var(--titulo); border-color: var(--titulo); color: #EDEDEA; }
-.cartao:first-child h3 { color: #FFF; }
-.cartao:first-child > svg { color: var(--rosa); }
-.cartao:first-child li::before { background: var(--rosa); }
+.cartao.destaque { background: var(--titulo); border-color: var(--titulo); color: #EDEDEA; }
+.cartao.destaque h3 { color: #FFF; }
+.cartao.destaque > svg { color: var(--rosa); }
+.cartao.destaque li::before { background: var(--rosa); }
 
 /* ---------- Contato ---------- */
 .oferta, .contato { border-top: 1px solid #E3E1DA; }
 .contato .miolo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: clamp(40px, 7vw, 96px); align-items: center; }
 .contato .chamada { margin: 14px 0 28px; max-width: 420px; }
 .contato .botoes { flex-direction: column; max-width: 320px; }
+.contato .botao.suave-verde { background: var(--verde-claro); border-color: var(--verde); color: var(--verde-escuro); }
+.contato .botao.suave-verde:hover { background: #E3E8D6; border-color: var(--verde); }
+.contato .botao.suave-rosa { background: var(--rosa-claro); border-color: var(--rosa); color: var(--rosa-escuro); }
+.contato .botao.suave-rosa:hover { background: #F9DBE7; border-color: var(--rosa); }
 .orcamento { padding: 30px; border: 1px solid #E3E1DA; border-radius: 20px; background: #FFF; }
 .orcamento h3 { font-size: 20px; margin-bottom: 20px; }
 .campos { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 24px; margin-bottom: 26px; }
@@ -309,8 +322,14 @@ svg { flex: none; }
 .falhou .botao { margin-top: 12px; }
 .recebi { font-size: 20px; font-weight: 600; letter-spacing: -.03em; color: var(--titulo); text-align: center; padding: 24px 0; }
 
-.rodape { border-top: 1px solid #E3E1DA; padding: 28px 0 92px; font-size: 13px; color: var(--apoio); }
-.rodape .miolo { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 24px; }
+/* Mesmo estilo da barra de cima, com a sombra para o outro lado */
+.rodape { position: relative; box-shadow: 0 -3px 12px rgba(58, 58, 58, .16); }
+.rodape .miolo { display: flex; justify-content: space-between; align-items: center; gap: 24px; min-height: 64px; }
+.rodape .marca { display: inline-flex; align-items: center; gap: 6px; font-size: 17px; }
+.rodape .marca svg { color: var(--verde); }
+.rodape .assina { font-size: 12px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--apoio); }
+/* Deixa livre o canto do botão de WhatsApp */
+@media (max-width: 1320px) { .rodape .miolo { padding-right: 88px; } }
 
 /* ---------- WhatsApp fixo ---------- */
 .zap-fixo {
@@ -327,6 +346,19 @@ svg { flex: none; }
 .player video, .player iframe { border: 0; width: min(92vw, calc(86vh * 9 / 16)); width: min(92vw, calc(86dvh * 9 / 16)); aspect-ratio: 9 / 16; background: #000; border-radius: 16px; object-fit: contain; }
 .player .fechar { position: fixed; z-index: 1; top: 14px; right: 14px; width: 46px; height: 46px; border-radius: 50%; border: 0; background: #FFF; color: var(--titulo); display: grid; place-items: center; }
 html.travado { overflow: hidden; }
+
+/* ---------- Com o mouse em cima: um leve zoom no que é clicável ---------- */
+@media (hover: hover) {
+  .botao, .atalhos a, .setas button, .foto .passar, .zap-fixo { transition: transform .2s, box-shadow .2s, background-color .2s, border-color .2s, opacity .2s; }
+  .botao:hover:not(:disabled), .atalhos a:hover, .setas button:hover:not(:disabled), .foto .passar:hover, .zap-fixo:hover { box-shadow: 0 5px 14px rgba(58, 58, 58, .24); }
+  .quadro video, .quadro .capa-yt, .quadro .abrir span { transition: transform .4s; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .botao:hover:not(:disabled), .atalhos a:hover { transform: scale(1.03); }
+  .setas button:hover:not(:disabled), .foto .passar:hover, .zap-fixo:hover { transform: scale(1.07); }
+  .quadro:hover video, .quadro:hover .capa-yt { transform: scale(1.05); }
+  .quadro:hover .abrir span { transform: scale(1.1); }
+}
 
 /* ---------- Telas menores ---------- */
 @media (max-width: 1040px) {
@@ -353,6 +385,7 @@ html.travado { overflow: hidden; }
 }
 @media (max-width: 720px) {
   .secao { padding: 64px 0; }
+  .sobre { padding: 40px 0 48px; }
   .capa { padding: 36px 0 0; }
   .capa .miolo, .sobre .miolo, .contato .miolo { grid-template-columns: minmax(0, 1fr); gap: 40px; }
   .foto { width: 100%; max-width: 440px; }
@@ -369,6 +402,9 @@ html.travado { overflow: hidden; }
   .carrossel > li { flex-basis: 76%; }
   .nicho { padding-top: 48px; }
   .contato .botoes { max-width: none; }
+  .rodape .miolo { gap: 12px; padding-right: 76px; }
+  .rodape .marca { font-size: 15px; }
+  .rodape .assina { letter-spacing: 0; white-space: nowrap; }
   .orcamento { padding: 22px 18px; }
   .campos { grid-template-columns: minmax(0, 1fr); }
   .zap-fixo { right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); }
@@ -745,7 +781,7 @@ const sair = fora => fora ? { target: "_blank", rel: "noopener" } : {};
 const linkEmail = () => `mailto:${DADOS.email}?subject=${encodeURIComponent(tr("Vídeos UGC pra minha marca"))}`;
 function botaoCanal() {
   const c = canal();
-  return el("a", { class: "botao", href: c.href, ...sair(c.fora) }, icone(c.desenho), c.rotulo);
+  return el("a", { class: "botao verde", href: c.href, ...sair(c.fora) }, icone(c.desenho), c.rotulo);
 }
 
 /* ---------- Seções ---------- */
@@ -849,10 +885,10 @@ function secaoSobre() {
       topo("Sobre mim", DADOS.sobreTitulo),
       el("div", { class: "texto" }, DADOS.sobreTexto.map(t => t ? el("p", {}, comNegrito(t))
         : lacunaLinha("Conte aqui a sua rotina e por que as marcas do seu nicho combinam com você. Duas ou três frases bastam."))),
-      el("span", { class: "selo-metodo" }, "✦ Formada no ", el("b", {}, "Método Profissão do Futuro"), " · aluna da Rafa Chagas"),
+      el("div", { class: "assinatura" }, el("span", { class: "selo-metodo" }, "✦ Formada no ", el("b", {}, "Método Profissão do Futuro"), " · aluna da Rafa Chagas"),
       el("div", { class: "pilulas" },
         DADOS.sobreEtiquetas.map(e => el("span", {}, e)),
-        el("a", { class: "botao verde", href: canal().href, ...sair(canal().fora) }, icone(canal().desenho), "Fale comigo")))));
+        el("a", { class: "botao verde", href: canal().href, ...sair(canal().fora) }, icone(canal().desenho), "Fale comigo"))))));
 }
 
 /* Uma marca pode ser "Nome" ou { nome: "Nome", logo: "midia/logos/nome.png" } */
@@ -1139,7 +1175,7 @@ function secaoServicos() {
     topo("Serviços", "O que podemos *criar* juntos?"),
     el("div", { class: "cartoes" }, DADOS.cartoes.map(c => {
       const zap = canal(c.assunto);
-      return el("article", { class: "cartao" }, icone(c.icone, 26),
+      return el("article", { class: c.destaque ? "cartao destaque" : "cartao" }, icone(c.icone, 26),
         el("h3", {}, c.nome),
         el("p", {}, c.texto),
         el("ul", {}, c.itens.map(item => el("li", {}, item))),
@@ -1154,8 +1190,8 @@ function secaoContato() {
       topo("Contato", "Bora fazer o vídeo da sua *marca*?"),
       el("p", { class: "chamada" }, "Me chama, conta qual é o produto e pra quando você precisa dos vídeos."),
       el("div", { class: "botoes" }, botaoCanal(),
-        canal().fora && DADOS.email && el("a", { class: "botao claro", href: linkEmail() }, icone("email"), DADOS.email),
-        usuario && el("a", { class: "botao claro", href: "https://instagram.com/" + usuario, ...sair(true) }, icone("instagram"), "@" + usuario))),
+        canal().fora && DADOS.email && el("a", { class: "botao suave-verde", href: linkEmail() }, icone("email"), DADOS.email),
+        usuario && el("a", { class: "botao suave-rosa", href: "https://instagram.com/" + usuario, ...sair(true) }, icone("instagram"), "@" + usuario))),
     DADOS.formspree && formulario()));
 }
 
@@ -1235,7 +1271,7 @@ function montar() {
   document.getElementById("pagina").append(
     secaoCapa(), linhaDeServicos(), secaoSobre(), DADOS.marcas.length ? faixaDeMarcas() : "", secaoDestaques(), secaoNichos(), temElogios() ? secaoElogios() : "", secaoServicos(), secaoContato());
   document.getElementById("rodape").append(el("div", { class: "miolo" },
-    el("span", { class: "marca" }, DADOS.nome), el("span", {}, "UGC creator · aluna da Rafa Chagas")));
+    el("span", { class: "marca" }, DADOS.nome, icone("estrela", 17)), el("span", { class: "assina" }, "UGC Creator · 2026")));
   const c = canal();
   document.body.append(el("a", { class: "zap-fixo", href: c.href, "aria-label": c.rotulo, ...sair(c.fora) }, icone(c.desenho, 22)));
   ligarMetricas();
@@ -1404,7 +1440,7 @@ const DADOS = {
   // Link direto pra mandar a uma marca: seusite.com/?c=beleza-autocuidado (sem acento, espaço e & viram hífen)
   nichos: [
     { nome: "tech & apps", frase: "Sua tecnologia explicada de um jeito simples", videos: [
-      { marca: "Fitfolio", produto: "", formato: "Testemunho", video: "https://youtube.com/shorts/ht7toUHI_BE", previa: "midia/nichos/fitfolio.mp4", capa: "midia/nichos/fitfolio.jpg" },
+      { marca: "Fitfolio", produto: "", formato: "Depoimento", video: "https://youtube.com/shorts/ht7toUHI_BE", previa: "midia/nichos/fitfolio.mp4", capa: "midia/nichos/fitfolio.jpg" },
       { marca: "CapCut", produto: "", formato: "Tutorial / dica", video: "https://youtube.com/shorts/O2HY7cSYfXE", previa: "midia/nichos/capcut.mp4", capa: "midia/nichos/capcut.jpg" },
       { marca: "Ulanzi", produto: "Tripé", formato: "Como usar", video: "https://youtube.com/shorts/tg-VSX-x9jo", previa: "midia/nichos/ulanzi.mp4", capa: "midia/nichos/ulanzi.jpg" },
       { marca: "Photoroom", produto: "", formato: "Demonstração", video: "https://youtube.com/shorts/EB6_ky2PCbg", previa: "midia/destaques/photoroom.mp4", capa: "midia/destaques/photoroom.jpg" }
@@ -1414,11 +1450,11 @@ const DADOS = {
       { marca: "Neutrogena", produto: "Hydro Boost", formato: "Problema x solução", video: "https://youtube.com/shorts/rYHANKi1tU8", previa: "midia/nichos/neutrogena-1.mp4", capa: "midia/nichos/neutrogena-1.jpg" },
       { marca: "Kerasys", produto: "", formato: "Edição criativa", video: "https://youtube.com/shorts/3B3prwQ5w7g", previa: "midia/nichos/kerasys.mp4", capa: "midia/nichos/kerasys.jpg" },
       { marca: "Natura", produto: "Luna", formato: "Sensorial / branding", video: "https://youtube.com/shorts/e8ac0i3UW-A", previa: "midia/nichos/natura-luna.mp4", capa: "midia/nichos/natura-luna.jpg" },
-      { marca: "Samsugar", produto: "Batom gloss", formato: "Testemunho", video: "https://youtube.com/shorts/YF3A-zXreWc", previa: "midia/nichos/samsugar.mp4", capa: "midia/nichos/samsugar.jpg" },
-      { marca: "Neutrogena", produto: "Hydro Boost 2", formato: "Testemunho", video: "https://youtube.com/shorts/bw00QpuUt-w", previa: "midia/nichos/neutrogena-2.mp4", capa: "midia/nichos/neutrogena-2.jpg" }
+      { marca: "Samsugar", produto: "Batom gloss", formato: "Depoimento", video: "https://youtube.com/shorts/YF3A-zXreWc", previa: "midia/nichos/samsugar.mp4", capa: "midia/nichos/samsugar.jpg" },
+      { marca: "Neutrogena", produto: "Hydro Boost 2", formato: "Depoimento", video: "https://youtube.com/shorts/bw00QpuUt-w", previa: "midia/nichos/neutrogena-2.mp4", capa: "midia/nichos/neutrogena-2.jpg" }
     ] },
     { nome: "viagens & experiências", frase: "Seu espaço pelo olhar de quem viveu a experiência", videos: [
-      { marca: "Buda de Ibiraçu", produto: "", formato: "Testemunho / guia", video: "https://youtube.com/shorts/uqIQg-z6H2A", previa: "midia/nichos/buda-ibiracu.mp4", capa: "midia/nichos/buda-ibiracu.jpg" },
+      { marca: "Buda de Ibiraçu", produto: "", formato: "Depoimento / guia", video: "https://youtube.com/shorts/uqIQg-z6H2A", previa: "midia/nichos/buda-ibiracu.mp4", capa: "midia/nichos/buda-ibiracu.jpg" },
       { marca: "Fitlounge", produto: "Apresentação", formato: "Apresentação", video: "https://youtube.com/shorts/xhFyBrm6pf4", previa: "midia/nichos/fitlounge-apresentacao.mp4", capa: "midia/nichos/fitlounge-apresentacao.jpg" },
       { marca: "Wellness", produto: "Inauguração", formato: "Apresentação", video: "https://youtube.com/shorts/G2dVF4y9L6w", previa: "midia/destaques/wellness.mp4", capa: "midia/destaques/wellness.jpg" },
       { marca: "Vila Natalina", produto: "", formato: "Apresentação", video: "https://youtube.com/shorts/AJ6ThYie_mA", previa: "midia/nichos/vila-natalina.mp4", capa: "midia/nichos/vila-natalina.jpg" },
@@ -1432,16 +1468,16 @@ const DADOS = {
     ] },
     { nome: "roupas & acessórios", frase: "Suas peças em dicas fáceis de copiar", videos: [
       { marca: "Shein", produto: "Kit 4 blusas", formato: "Problema x solução", video: "https://youtube.com/shorts/-mn4T6Y7DI0", previa: "midia/nichos/shein-kit-4.mp4", capa: "midia/nichos/shein-kit-4.jpg" },
-      { marca: "Shein", produto: "Cintura", formato: "Testemunho", video: "https://youtube.com/shorts/RMciwnE-bwg", previa: "midia/nichos/shein-cintura.mp4", capa: "midia/nichos/shein-cintura.jpg" },
+      { marca: "Shein", produto: "Cintura", formato: "Depoimento", video: "https://youtube.com/shorts/RMciwnE-bwg", previa: "midia/nichos/shein-cintura.mp4", capa: "midia/nichos/shein-cintura.jpg" },
       { marca: "LKPRAIA", produto: "", formato: "Unboxing + try-on", video: "https://youtube.com/shorts/-y-wEy6JkRM", previa: "midia/nichos/lkpraia.mp4", capa: "midia/nichos/lkpraia.jpg" },
-      { marca: "Constance", produto: "Coturno", formato: "Storytelling", video: "https://youtube.com/shorts/zQvMCEpl8Mw", capa: "" },
+      { marca: "Constance", produto: "Coturno", formato: "Storytelling", video: "https://youtube.com/shorts/zQvMCEpl8Mw", previa: "midia/nichos/constance.mp4", capa: "midia/nichos/constance.jpg" },
       { marca: "Shein", produto: "Acessório para coturno", formato: "Demonstração", video: "https://youtube.com/shorts/TBxgvBk8cIE", previa: "midia/nichos/shein-coturno.mp4", capa: "midia/nichos/shein-coturno.jpg" },
       { marca: "Shein", produto: "Kit blusas regata", formato: "Problema x solução", video: "https://youtube.com/shorts/WnTvDNvZKY4", previa: "midia/nichos/shein-regatas.mp4", capa: "midia/nichos/shein-regatas.jpg" },
       { marca: "Shein", produto: "Brinco flor", formato: "Trend", video: "https://youtube.com/shorts/8k_RYntU3DM", previa: "midia/nichos/shein-brinco.mp4", capa: "midia/nichos/shein-brinco.jpg" }
     ] }
   ],
 
-  // Serviços: um card por serviço. O primeiro é o card escuro.
+  // Serviços: um card por serviço. O que tem destaque: true é o card escuro.
   // icone:   alvo, video ou pessoas
   // assunto: completa a mensagem do WhatsApp "quero conversar sobre ..."
   cartoes: [
@@ -1455,6 +1491,7 @@ const DADOS = {
     {
       icone: "video",
       nome: "UGC",
+      destaque: true,
       texto: "Seu produto na minha rotina, com cara de recomendação de amiga.",
       itens: ["UGC tradicional", "UGC mensal", "Vídeos para marketplace"],
       assunto: "UGC pra minha marca"
@@ -1533,7 +1570,6 @@ const INGLES = {
     "I also come from streaming on Twitch. I love *games, TV shows and tech*, which is my main focus today. If your brand is part of that world, we already speak the same language.",
   "✦ Formada no ": "✦ Trained in ",
   " · aluna da Rafa Chagas": " · student of Rafa Chagas",
-  "UGC creator · aluna da Rafa Chagas": "UGC creator · student of Rafa Chagas",
   "Estratégia": "Strategy",
   "Vila Velha, ES · Brasil": "Vila Velha, Brazil",
   "Sabrina sorrindo e segurando um bastão de luz": "Sabrina smiling and holding a light wand",
@@ -1590,8 +1626,8 @@ const INGLES = {
   "Seu espaço pelo olhar de quem viveu a experiência": "Your place, seen by someone who lived the experience",
   "Sua marca no meu treino e na minha alimentação": "Your brand in my workouts and my meals",
   "Suas peças em dicas fáceis de copiar": "Your pieces in tips that are easy to copy",
-  "Testemunho": "Testimonial",
-  "Testemunho / guia": "Testimonial / guide",
+  "Depoimento": "Testimonial",
+  "Depoimento / guia": "Testimonial / guide",
   "Tutorial / dica": "Tutorial / tip",
   "Como usar": "How to use",
   "Demonstração": "Demo",
