@@ -208,10 +208,13 @@ svg { flex: none; }
   background: #FFF; display: grid; place-items: center;
 }
 .quadro .resultado { position: absolute; z-index: 1; top: 12px; left: 12px; max-width: calc(100% - 24px); font-weight: 600; pointer-events: none; }
-.ficha { margin-top: 12px; min-height: 42px; }
-.ficha h3 { font: 600 15px/1.3 Poppins, system-ui, sans-serif; }
-.ficha p { font-size: 13px; color: var(--apoio); }
-.ficha.vazia h3 { color: var(--apoio); font-weight: 500; }
+/* Cards dos nichos: a marca em cima, nome e formato embaixo, sobre um escurecido */
+.cartaz .quadro::after { content: ""; position: absolute; inset: 45% 0 0; border-radius: inherit; background: linear-gradient(transparent, rgba(25, 25, 25, .82)); pointer-events: none; }
+.cartaz .abrir { z-index: 2; }
+.cartaz .selo-marca { position: absolute; z-index: 1; top: 12px; left: 12px; max-width: calc(100% - 24px); padding: 5px 12px; border-radius: 99px; background: rgba(255, 255, 255, .94); color: var(--titulo); font-size: 12px; font-weight: 600; line-height: 1.4; letter-spacing: .05em; text-transform: uppercase; pointer-events: none; }
+.cartaz .legenda { position: absolute; z-index: 1; left: 16px; right: 60px; bottom: 14px; color: #FFF; pointer-events: none; }
+.cartaz h4 { font: 800 18px/1.2 Fraunces, Georgia, serif; letter-spacing: -.01em; text-wrap: balance; }
+.cartaz .legenda p { margin-top: 4px; font-size: 12px; font-weight: 500; line-height: 1.4; letter-spacing: .08em; text-transform: uppercase; color: #EDEBE6; }
 
 .destaques .topo-secao h2 + p { margin-top: 12px; color: var(--apoio); }
 .destaques-topo { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px; margin-bottom: 36px; }
@@ -241,8 +244,9 @@ svg { flex: none; }
 .atalhos a:hover { border-color: var(--titulo); color: var(--titulo); }
 .nicho { padding-top: 64px; scroll-margin-top: -28px; }
 .nicho-topo { display: flex; align-items: center; gap: 8px 14px; min-height: 60px; padding-bottom: 16px; margin-bottom: 24px; border-bottom: 1px solid var(--linha); }
-.nicho-nome { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
-.nicho-nome h3 { font-size: 24px; letter-spacing: -.035em; }
+.nicho-nome { flex: 1; }
+.nicho-nome h3 { font-size: 27px; line-height: 1.2; letter-spacing: -.02em; }
+.nicho-nome p { margin-top: 4px; font-size: 15px; color: var(--apoio); }
 .setas { display: flex; gap: 8px; }
 .setas button { width: 44px; height: 44px; border-radius: 50%; border: 1px solid #CDB99C; background: #FFF; display: grid; place-items: center; }
 .setas button:hover:not(:disabled) { border-color: var(--titulo); }
@@ -252,7 +256,7 @@ svg { flex: none; }
   scrollbar-width: none; overscroll-behavior-x: contain;
 }
 .carrossel::-webkit-scrollbar { display: none; }
-.carrossel > li { flex: 0 0 calc((100% - 60px) / 4); min-width: 0; scroll-snap-align: start; }
+.carrossel > li { position: relative; flex: 0 0 calc((100% - 60px) / 4); min-width: 0; scroll-snap-align: start; }
 .carrossel.arrastando { scroll-snap-type: none; cursor: grabbing; user-select: none; }
 .carrossel.arrastando .abrir { cursor: grabbing; }
 
@@ -658,7 +662,9 @@ function quadroDeVideo(v, opcoes) {
 
   quadro.append(video, ...frenteDoVideo(v, titulo));
 
-  quadro.carregar = () => { video.src = endereco(arquivo) + (v.capa ? "" : "#t=0.1"); };
+  /* Com capa, a prévia só baixa quando a pessoa passa o mouse: a página abre leve mesmo com muitos vídeos */
+  if (id && v.capa && !sozinho) video.preload = "none";
+  quadro.carregar = () => { video.src = endereco(arquivo) + (v.capa ? "" : "#t=0.1"); if (video.preload === "none") avisar(true); };
 
   const tocar = () => { const p = video.play(); if (p) p.catch(() => {}); };
   if (sozinho) {
@@ -669,7 +675,7 @@ function quadroDeVideo(v, opcoes) {
       }, { threshold: .4 }).observe(quadro);
       video.addEventListener("play", () => { if (!video.dataset.naTela) video.pause(); });
     }
-  } else if (temMouse) {
+  } else if (temMouse && !opcoes.emGrupo) {
     quadro.addEventListener("mouseenter", tocar);
     quadro.addEventListener("mouseleave", () => { video.pause(); if (video.readyState) video.currentTime = .1; });
   }
@@ -872,19 +878,6 @@ function faixaDeMarcas() {
     el("ul", { class: "copia", "aria-hidden": "true" }, lista.map(item))));
 }
 
-function fichaDoVideo(v, titulo, detalhe) {
-  const ficha = el("div", { class: "ficha" });
-  ficha.mostrar = existe => {
-    ficha.classList.toggle("vazia", !existe);
-    ficha.replaceChildren(...[
-      el("h3", {}, existe || v.titulo ? titulo : "Título curto do vídeo"),
-      (detalhe || !existe) && el("p", {}, detalhe || "nicho · formato")
-    ].filter(Boolean));
-  };
-  ficha.mostrar(true);
-  return ficha;
-}
-
 function secaoDestaques() {
   const casos = DADOS.destaques.map(v => el("article", { class: "caso" },
     quadroDeVideo(v, { titulo: v.titulo, sozinho: true, dica: "O vídeo entra aqui em breve" }),
@@ -969,36 +962,58 @@ function blocoDoNicho(nicho) {
   const avancar = el("button", { type: "button", "aria-label": tr("Próximos vídeos de") + " " + tr(nicho.nome) }, icone("direita"));
   const setas = el("div", { class: "setas", hidden: true }, voltar, avancar);
 
-  /* Completa até 4 espaços, pra fileira nunca ficar pela metade enquanto faltam vídeos */
-  const lista = nicho.videos.slice();
-  while (lista.length < 4) lista.push({});
-  const cards = lista.map((v, i) => {
-    const titulo = v.titulo || `${nome}, ${tr("vídeo")} ${i + 1}`;
-    const ficha = fichaDoVideo(v, titulo, v.formato);
-    const card = el("li", {});
+  const cards = nicho.videos.map(v => {
+    const card = el("li", { class: "cartaz" });
     const quadro = quadroDeVideo(v, {
-      titulo, lugar: v.video && !ehLinkDeRede(v.video) ? v.video : `midia/nichos/${nicho.nome}/${i + 1}.mp4`,
-      dica: i < 3 ? "Vídeo vertical 9:16. Com menos de 3 vídeos, tire o nicho" : "Vídeo vertical 9:16 deste nicho",
-      aoResolver: existe => { card.existe = existe; ficha.mostrar(existe); contar(); }
+      titulo: [v.marca, v.produto].filter(Boolean).join(" "), dica: "O vídeo entra aqui em breve", emGrupo: true,
+      aoResolver: existe => { card.existe = existe; contar(); }
     });
-    card.append(quadro, ficha);
+    /* A marca e o formato ficam por cima do vídeo, mesmo se ele precisar vir direto do YouTube */
+    card.append(quadro, el("span", { class: "selo-marca" }, v.marca),
+      el("div", { class: "legenda" }, el("h4", {}, v.marca), el("p", {}, v.formato)));
     return card;
   });
   trilho.append(...cards);
 
   function contar() {
+    animar();
     if (cards.some(c => c.existe === undefined)) return;
     const total = cards.filter(c => c.existe).length;
     /* As setas só aparecem quando há mais de 4 vídeos */
     setas.hidden = total <= 4;
-    /* Com 3 ou mais vídeos reais, os espaços vazios somem */
-    cards.forEach(c => { c.hidden = !c.existe && total >= 3; });
+    /* Vídeo que saiu do YouTube não deixa buraco na fileira */
+    cards.forEach(c => { c.hidden = !c.existe; });
     atualizarSetas();
   }
   function atualizarSetas() {
     voltar.disabled = trilho.scrollLeft < 4;
     avancar.disabled = trilho.scrollLeft + trilho.clientWidth > trilho.scrollWidth - 4;
   }
+  /* Ao entrar na área do nicho, os dois primeiros vídeos à vista começam a tocar, sem som.
+     O que estiver embaixo do mouse toca também. No celular, vale quando o nicho aparece na tela. */
+  let dentro = false, apontado = null, pausa;
+  const aVista = card => {
+    const c = card.getBoundingClientRect(), t = trilho.getBoundingClientRect();
+    return !card.hidden && Math.min(c.right, t.right, innerWidth) - Math.max(c.left, t.left, 0) > c.width * .6;
+  };
+  function animar() {
+    const comPrevia = cards.filter(c => c.querySelector("video"));
+    const tocando = dentro && !menosMovimento ? comPrevia.filter(aVista).slice(0, 2) : [];
+    if (apontado) tocando.push(apontado);
+    for (const card of comPrevia) {
+      const video = card.querySelector("video");
+      if (tocando.includes(card) && !player.open && !document.hidden) { if (video.paused) { const p = video.play(); if (p) p.catch(() => {}); } }
+      else video.pause();
+    }
+  }
+  if (temMouse) for (const card of cards) {
+    card.addEventListener("mouseenter", () => { apontado = card; animar(); });
+    card.addEventListener("mouseleave", () => { apontado = null; animar(); });
+  }
+  trilho.addEventListener("scroll", () => { clearTimeout(pausa); pausa = setTimeout(animar, 150); }, { passive: true });
+  player.addEventListener("close", animar);
+  document.addEventListener("visibilitychange", animar);
+
   const suave = menosMovimento ? "auto" : "smooth";
   const andar = lado => {
     const passo = cards[0].offsetWidth + parseFloat(getComputedStyle(trilho).columnGap);
@@ -1012,9 +1027,15 @@ function blocoDoNicho(nicho) {
 
   const bloco = el("section", { class: "nicho", id: "nicho-" + simplificar(nicho.nome), "aria-label": nome },
     el("div", { class: "nicho-topo" },
-      el("div", { class: "nicho-nome" }, el("h3", {}, nome)),
+      el("div", { class: "nicho-nome" }, el("h3", {}, nome), nicho.frase && el("p", {}, nicho.frase)),
       setas),
     trilho);
+  if (temMouse) {
+    bloco.addEventListener("mouseenter", () => { dentro = true; animar(); });
+    bloco.addEventListener("mouseleave", () => { dentro = false; animar(); });
+  } else {
+    new IntersectionObserver(([e]) => { dentro = e.isIntersecting; animar(); }, { threshold: .5 }).observe(bloco);
+  }
   chegandoPerto.observe(bloco);
   return bloco;
 }
@@ -1374,46 +1395,49 @@ const DADOS = {
     }
   ],
 
-  // Seus nichos. Cada um precisa de pelo menos 3 vídeos: com menos, apague o bloco do nicho.
-  // Pra ter mais vídeos, copie uma linha e mude o número do arquivo.
-  // Link direto pra mandar nas plataformas: seusite.com/?c=beleza (espaço vira hífen, sem acento:
-  // ?c=experiencias)
+  // Seus nichos, na ordem em que aparecem. Pra ter mais um vídeo, copie uma linha e troque os dados.
+  // frase:   a linha embaixo do nome do nicho.
+  // marca:   aparece no botãozinho em cima e no nome embaixo do vídeo.
+  // produto: não aparece na página. Serve para diferenciar os vídeos da mesma marca nas métricas.
+  // formato: aparece embaixo do nome da marca.
+  // video:   o link do YouTube, que abre no clique. previa: trecho sem som, que toca na página.
+  // Link direto pra mandar a uma marca: seusite.com/?c=beleza-autocuidado (sem acento, espaço e & viram hífen)
   nichos: [
-    { nome: "tech", videos: [
-      { titulo: "", formato: "", video: "midia/nichos/tech/1.mp4", capa: "" },
-      { titulo: "", formato: "", video: "midia/nichos/tech/2.mp4", capa: "" },
-      { titulo: "", formato: "", video: "midia/nichos/tech/3.mp4", capa: "" },
-      { titulo: "", formato: "", video: "midia/nichos/tech/4.mp4", capa: "" }
+    { nome: "tech & apps", frase: "Sua tecnologia explicada de um jeito simples", videos: [
+      { marca: "Fitfolio", produto: "", formato: "Testemunho", video: "https://youtube.com/shorts/ht7toUHI_BE", previa: "midia/nichos/fitfolio.mp4", capa: "midia/nichos/fitfolio.jpg" },
+      { marca: "CapCut", produto: "", formato: "Tutorial / dica", video: "https://youtube.com/shorts/O2HY7cSYfXE", previa: "midia/nichos/capcut.mp4", capa: "midia/nichos/capcut.jpg" },
+      { marca: "Ulanzi", produto: "Tripé", formato: "Como usar", video: "https://youtube.com/shorts/tg-VSX-x9jo", previa: "midia/nichos/ulanzi.mp4", capa: "midia/nichos/ulanzi.jpg" },
+      { marca: "Photoroom", produto: "", formato: "Demonstração", video: "https://youtube.com/shorts/EB6_ky2PCbg", previa: "midia/destaques/photoroom.mp4", capa: "midia/destaques/photoroom.jpg" }
     ] },
-    { nome: "fitness", videos: [
-      { titulo: "", formato: "", video: "midia/nichos/fitness/1.mp4", capa: "" },
-      { titulo: "", formato: "", video: "midia/nichos/fitness/2.mp4", capa: "" },
-      { titulo: "", formato: "", video: "midia/nichos/fitness/3.mp4", capa: "" },
-      { titulo: "", formato: "", video: "midia/nichos/fitness/4.mp4", capa: "" }
+    { nome: "beleza & autocuidado", frase: "Seu produto na minha rotina de verdade", videos: [
+      { marca: "Principia", produto: "Protetor solar", formato: "Storytelling", video: "https://youtube.com/shorts/J14FvYlVnQY", previa: "midia/nichos/principia.mp4", capa: "midia/nichos/principia.jpg" },
+      { marca: "Neutrogena", produto: "Hydro Boost", formato: "Problema x solução", video: "https://youtube.com/shorts/rYHANKi1tU8", previa: "midia/nichos/neutrogena-1.mp4", capa: "midia/nichos/neutrogena-1.jpg" },
+      { marca: "Kerasys", produto: "", formato: "Edição criativa", video: "https://youtube.com/shorts/3B3prwQ5w7g", previa: "midia/nichos/kerasys.mp4", capa: "midia/nichos/kerasys.jpg" },
+      { marca: "Natura", produto: "Luna", formato: "Sensorial / branding", video: "https://youtube.com/shorts/e8ac0i3UW-A", previa: "midia/nichos/natura-luna.mp4", capa: "midia/nichos/natura-luna.jpg" },
+      { marca: "Samsugar", produto: "Batom gloss", formato: "Testemunho", video: "https://youtube.com/shorts/YF3A-zXreWc", previa: "midia/nichos/samsugar.mp4", capa: "midia/nichos/samsugar.jpg" },
+      { marca: "Neutrogena", produto: "Hydro Boost 2", formato: "Testemunho", video: "https://youtube.com/shorts/bw00QpuUt-w", previa: "midia/nichos/neutrogena-2.mp4", capa: "midia/nichos/neutrogena-2.jpg" }
     ] },
-    { nome: "skincare", videos: [
-      { titulo: "", formato: "", video: "midia/nichos/skincare/1.mp4", capa: "" },
-      { titulo: "", formato: "", video: "midia/nichos/skincare/2.mp4", capa: "" },
-      { titulo: "", formato: "", video: "midia/nichos/skincare/3.mp4", capa: "" },
-      { titulo: "", formato: "", video: "midia/nichos/skincare/4.mp4", capa: "" }
+    { nome: "viagens & experiências", frase: "Seu espaço pelo olhar de quem viveu a experiência", videos: [
+      { marca: "Buda de Ibiraçu", produto: "", formato: "Testemunho / guia", video: "https://youtube.com/shorts/uqIQg-z6H2A", previa: "midia/nichos/buda-ibiracu.mp4", capa: "midia/nichos/buda-ibiracu.jpg" },
+      { marca: "Fitlounge", produto: "Apresentação", formato: "Apresentação", video: "https://youtube.com/shorts/xhFyBrm6pf4", previa: "midia/nichos/fitlounge-apresentacao.mp4", capa: "midia/nichos/fitlounge-apresentacao.jpg" },
+      { marca: "Wellness", produto: "Inauguração", formato: "Apresentação", video: "https://youtube.com/shorts/G2dVF4y9L6w", previa: "midia/destaques/wellness.mp4", capa: "midia/destaques/wellness.jpg" },
+      { marca: "Vila Natalina", produto: "", formato: "Apresentação", video: "https://youtube.com/shorts/AJ6ThYie_mA", previa: "midia/nichos/vila-natalina.mp4", capa: "midia/nichos/vila-natalina.jpg" },
+      { marca: "Havan", produto: "Inauguração", formato: "Apresentação", video: "https://youtube.com/shorts/-417vk3qpqA", previa: "midia/destaques/havan.mp4", capa: "midia/destaques/havan.jpg" }
     ] },
-    { nome: "cabelo", videos: [
-      { titulo: "", formato: "", video: "midia/nichos/cabelo/1.mp4", capa: "" },
-      { titulo: "", formato: "", video: "midia/nichos/cabelo/2.mp4", capa: "" },
-      { titulo: "", formato: "", video: "midia/nichos/cabelo/3.mp4", capa: "" },
-      { titulo: "", formato: "", video: "midia/nichos/cabelo/4.mp4", capa: "" }
+    { nome: "fitness & bem-estar", frase: "Sua marca no meu treino e na minha alimentação", videos: [
+      { marca: "Darklab", produto: "Whey", formato: "Storytelling", video: "https://youtube.com/shorts/_iKBeF97oBM", previa: "midia/nichos/darklab-whey.mp4", capa: "midia/nichos/darklab-whey.jpg" },
+      { marca: "Fitlounge", produto: "Metabolic", formato: "Recomendação", video: "https://youtube.com/shorts/TJ0flrR7LaI", previa: "midia/nichos/fitlounge-metabolic.mp4", capa: "midia/nichos/fitlounge-metabolic.jpg" },
+      { marca: "Darklab", produto: "Barra de proteína", formato: "Review", video: "https://youtube.com/shorts/yAd2qbhRI3c", previa: "midia/nichos/darklab-barra.mp4", capa: "midia/nichos/darklab-barra.jpg" },
+      { marca: "Fitlounge", produto: "Hype Drink", formato: "Branding / preparo", video: "https://youtube.com/shorts/uL-it2-ar1Q", previa: "midia/nichos/fitlounge-hype.mp4", capa: "midia/nichos/fitlounge-hype.jpg" }
     ] },
-    { nome: "moda", videos: [
-      { titulo: "", formato: "", video: "midia/nichos/moda/1.mp4", capa: "" },
-      { titulo: "", formato: "", video: "midia/nichos/moda/2.mp4", capa: "" },
-      { titulo: "", formato: "", video: "midia/nichos/moda/3.mp4", capa: "" },
-      { titulo: "", formato: "", video: "midia/nichos/moda/4.mp4", capa: "" }
-    ] },
-    { nome: "experiências", videos: [
-      { titulo: "", formato: "", video: "midia/nichos/experiências/1.mp4", capa: "" },
-      { titulo: "", formato: "", video: "midia/nichos/experiências/2.mp4", capa: "" },
-      { titulo: "", formato: "", video: "midia/nichos/experiências/3.mp4", capa: "" },
-      { titulo: "", formato: "", video: "midia/nichos/experiências/4.mp4", capa: "" }
+    { nome: "roupas & acessórios", frase: "Suas peças em dicas fáceis de copiar", videos: [
+      { marca: "Shein", produto: "Kit 4 blusas", formato: "Problema x solução", video: "https://youtube.com/shorts/-mn4T6Y7DI0", previa: "midia/nichos/shein-kit-4.mp4", capa: "midia/nichos/shein-kit-4.jpg" },
+      { marca: "Shein", produto: "Cintura", formato: "Testemunho", video: "https://youtube.com/shorts/RMciwnE-bwg", previa: "midia/nichos/shein-cintura.mp4", capa: "midia/nichos/shein-cintura.jpg" },
+      { marca: "LKPRAIA", produto: "", formato: "Unboxing + try-on", video: "https://youtube.com/shorts/-y-wEy6JkRM", previa: "midia/nichos/lkpraia.mp4", capa: "midia/nichos/lkpraia.jpg" },
+      { marca: "Constance", produto: "Coturno", formato: "Storytelling", video: "https://youtube.com/shorts/zQvMCEpl8Mw", capa: "" },
+      { marca: "Shein", produto: "Acessório para coturno", formato: "Demonstração", video: "https://youtube.com/shorts/TBxgvBk8cIE", previa: "midia/nichos/shein-coturno.mp4", capa: "midia/nichos/shein-coturno.jpg" },
+      { marca: "Shein", produto: "Kit blusas regata", formato: "Problema x solução", video: "https://youtube.com/shorts/WnTvDNvZKY4", previa: "midia/nichos/shein-regatas.mp4", capa: "midia/nichos/shein-regatas.jpg" },
+      { marca: "Shein", produto: "Brinco flor", formato: "Trend", video: "https://youtube.com/shorts/8k_RYntU3DM", previa: "midia/nichos/shein-brinco.mp4", capa: "midia/nichos/shein-brinco.jpg" }
     ] }
   ],
 
@@ -1557,15 +1581,29 @@ const INGLES = {
 
   // Nichos
   "Qual é o seu *nicho*?": "What's your *niche*?",
-  "cabelo": "hair",
-  "moda": "fashion",
-  "experiências": "experiences",
-  "vídeo": "video",
+  "beleza & autocuidado": "beauty & self-care",
+  "viagens & experiências": "travel & experiences",
+  "fitness & bem-estar": "fitness & wellness",
+  "roupas & acessórios": "clothes & accessories",
+  "Sua tecnologia explicada de um jeito simples": "Your tech, explained in a simple way",
+  "Seu produto na minha rotina de verdade": "Your product in my real routine",
+  "Seu espaço pelo olhar de quem viveu a experiência": "Your place, seen by someone who lived the experience",
+  "Sua marca no meu treino e na minha alimentação": "Your brand in my workouts and my meals",
+  "Suas peças em dicas fáceis de copiar": "Your pieces in tips that are easy to copy",
+  "Testemunho": "Testimonial",
+  "Testemunho / guia": "Testimonial / guide",
+  "Tutorial / dica": "Tutorial / tip",
+  "Como usar": "How to use",
+  "Demonstração": "Demo",
+  "Problema x solução": "Problem vs. solution",
+  "Edição criativa": "Creative editing",
+  "Sensorial / branding": "Sensory / branding",
+  "Apresentação": "Showcase",
+  "Recomendação": "Recommendation",
+  "Branding / preparo": "Branding / prep",
   "Vídeos de": "Videos:",
   "Vídeos anteriores de": "Previous videos:",
   "Próximos vídeos de": "Next videos:",
-  "Título curto do vídeo": "Short video title",
-  "nicho · formato": "niche · format",
 
   // Depoimentos e marcas
   "O que as marcas falam": "What brands say",
